@@ -169,7 +169,7 @@ develop ─→  baseball-mlops-dev.streamlit.app  （開発・検証）
 
 ---
 
-## データ基盤（RPi5 Parquet）
+## データ基盤（Hugging Face）
 
 全 Statcast / FanGraphs 共有データは [Hugging Face `yasumorishima/mlb-stats`](https://huggingface.co/datasets/yasumorishima/mlb-stats) にある（[mlb-data-pipeline](https://github.com/yasumorishima/mlb-data-pipeline) が GitHub Actions で毎週更新。`statcast_pitches` は Hugging Face に無い）。
 
@@ -195,6 +195,8 @@ develop ─→  baseball-mlops-dev.streamlit.app  （開発・検証）
 ---
 
 ## API エンドポイント
+
+`api/main.py` の定義（API はどこにもデプロイしていない）。
 
 | Endpoint | 説明 |
 |---|---|
