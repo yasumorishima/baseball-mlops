@@ -8,6 +8,34 @@ Marcel 法を上回る選手成績予測モデルを運用する。
 > **現状**: 週次自動再学習・BigQuery・BQML・Cloud Run は 2026-04-19 に退役しました（PR #9）。本番 Streamlit は `predictions/` の CSV（2026 年向けの予測）を表示するだけで、W&B Model Registry からモデルを読む `api/main.py` は現在どこにもデプロイしていません。
 > 移行の経緯・退役した構成・過去の検討事項は [docs/history.md](docs/history.md) に移しました。
 
+## ひと目でわかる
+
+**問い**: 「去年までのデータから、MLB 選手の *来年の* 成績をどこまで当てられるか？」
+
+- 打者は **wOBA**（出塁・長打をまとめた打撃の総合力。.320 前後が平均）、投手は **xFIP**（運に左右されにくい投球の実力指標。低いほど良い）を、翌年分について予測します。
+- 比べる相手は **Marcel 法**（過去3年の成績を重み付けして平均に寄せ、年齢で補正する、昔からある定番の予測方法）です。
+- **結果**: 打球速度などのトラッキングデータ（Statcast）を使った機械学習は、検証した 2020〜2025 年のうち打者は 6 年すべて、投手は 6 年中 5 年で Marcel 法より予測のはずれが小さくなりました（2025 年は調整に一度も使っていない本番テスト）。
+- **見られるもの**: [Streamlit アプリ](https://baseball-mlops.streamlit.app/)（ブラウザで開くだけ。眠っていると起動に 30〜60 秒かかります）で、2026 年向けの選手ごとの予測と 80% の幅を一覧できます。
+- ※ 2026 年向けの予測（`predictions/`）は開幕前に保存したもので、2026 年の実際の成績との答え合わせはまだしていません。
+
+![年ごとの予測のはずれ幅：機械学習と Marcel 法の比較](docs/images/backtest_ml_vs_marcel.png)
+
+*図は `python docs/make_readme_figs.py` が `predictions/backtest/backtest_summary.json` から描いています（数字の手入力なし）。*
+
+![Streamlit アプリの打者予測ページ（2026 年向けの予測一覧）](docs/images/app_batter.png)
+
+*アプリの打者ページ（2026-12-03 に撮影）。選手ごとに、昨季の wOBA・Marcel 予測・機械学習の予測・80% の幅が並びます。*
+
+```mermaid
+flowchart LR
+  A["Baseball Savant / FanGraphs の<br>過去の選手成績"] --> B["Hugging Face の<br>共有データ"]
+  B --> C["機械学習モデル<br>（LightGBM ほか）"]
+  B --> D["Marcel 法<br>（比較の基準）"]
+  C --> E["来年の予測<br>predictions/*.csv"]
+  D --> E
+  E --> F["Streamlit アプリで表示"]
+```
+
 | 環境 | URL |
 |---|---|
 | 本番 | https://baseball-mlops.streamlit.app/ |
