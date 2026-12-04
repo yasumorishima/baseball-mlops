@@ -1,0 +1,7 @@
+# Static site: build (pandas only) + the equality tests against the Streamlit app.
+pandas==3.0.5
+numpy==2.5.3
+streamlit==1.67.0
+plotly==7.2.0
+requests==2.34.2
+pytest==9.1.1

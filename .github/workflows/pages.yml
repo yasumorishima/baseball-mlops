@@ -1,0 +1,80 @@
+name: Pages
+
+# The public site (GitHub Pages): site/ (HTML/JS) + data/site.json, built by
+# site_build/build.py from the committed files in predictions/ with the same
+# functions as the Streamlit app (streamlit/app_views.py). The data is static
+# (the 2026 predictions are frozen), so there is no schedule: a push that changes
+# the site, the build, the app's shared module or predictions/ rebuilds it.
+# tests/test_site_data.py runs the app with AppTest and compares every view with
+# site.json; the deploy waits for it.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "site/**"
+      - "site_build/**"
+      - "streamlit/**"
+      - "predictions/**"
+      - "tests/**"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - "site_build/**"
+      - "streamlit/**"
+      - "predictions/**"
+      - "tests/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r site_build/requirements.txt
+      - name: Site data = the app's views
+        env:
+          API_URL: http://127.0.0.1:9   # the app's optional model-info call fails fast
+        run: python -m pytest -q tests
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pandas==3.0.5 numpy==2.5.3
+      - name: Build the site
+        run: |
+          mkdir -p _site
+          cp -r site/. _site/
+          python -m site_build.build --out _site/data
+          touch _site/.nojekyll
+          ls -la _site _site/data
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: dep
+        uses: actions/deploy-pages@v4

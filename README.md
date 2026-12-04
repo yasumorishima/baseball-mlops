@@ -5,7 +5,7 @@
 MLB Statcast のトラッキングデータ（打球速度・バレル率・xwOBA 等）を使い、
 Marcel 法を上回る選手成績予測モデルを運用する。
 
-> **現状**: 週次自動再学習・BigQuery・BQML・Cloud Run は 2026-04-19 に退役しました（PR #9）。本番 Streamlit は `predictions/` の CSV（2026 年向けの予測）を表示するだけで、W&B Model Registry からモデルを読む `api/main.py` は現在どこにもデプロイしていません。
+> **現状**: 週次自動再学習・BigQuery・BQML・Cloud Run は 2026-04-19 に退役しました（PR #9）。公開ダッシュボードは GitHub Pages の静的サイト（https://yasumorishima.github.io/baseball-mlops/、2026-12-04 から）で、`predictions/` の CSV（2026 年向けの予測）を表示するだけです。W&B Model Registry からモデルを読む `api/main.py` は現在どこにもデプロイしていません。
 > 移行の経緯・退役した構成・過去の検討事項は [docs/history.md](docs/history.md) に移しました。
 
 ## ひと目でわかる
@@ -15,16 +15,16 @@ Marcel 法を上回る選手成績予測モデルを運用する。
 - 打者は **wOBA**（出塁・長打をまとめた打撃の総合力。.320 前後が平均）、投手は **xFIP**（運に左右されにくい投球の実力指標。低いほど良い）を、翌年分について予測します。
 - 比べる相手は **Marcel 法**（過去3年の成績を重み付けして平均に寄せ、年齢で補正する、昔からある定番の予測方法）です。
 - **結果**: 打球速度などのトラッキングデータ（Statcast）を使った機械学習は、検証した 2020〜2025 年のうち打者は 6 年すべて、投手は 6 年中 5 年で Marcel 法より予測のはずれが小さくなりました（2025 年は調整に一度も使っていない本番テスト）。
-- **見られるもの**: [Streamlit アプリ](https://baseball-mlops.streamlit.app/)（ブラウザで開くだけ。眠っていると起動に 30〜60 秒かかります）で、2026 年向けの選手ごとの予測と 80% の幅を一覧できます。
+- **見られるもの**: [公開サイト](https://yasumorishima.github.io/baseball-mlops/)（ブラウザで開くだけ。すぐ表示されます）で、2026 年向けの選手ごとの予測と 80% の幅を一覧できます。
 - ※ 2026 年向けの予測（`predictions/`）は開幕前に保存したもので、2026 年の実際の成績との答え合わせはまだしていません。
 
 ![年ごとの予測のはずれ幅：機械学習と Marcel 法の比較](docs/images/backtest_ml_vs_marcel.png)
 
 *図は `python docs/make_readme_figs.py` が `predictions/backtest/backtest_summary.json` から描いています（数字の手入力なし）。*
 
-![Streamlit アプリの打者予測ページ（2026 年向けの予測一覧）](docs/images/app_batter.png)
+![公開サイトの打者予測ページ（2026 年向けの予測一覧）](docs/images/site_batter.png)
 
-*アプリの打者ページ（2026-12-03 に撮影）。選手ごとに、昨季の wOBA・Marcel 予測・機械学習の予測・80% の幅が並びます。*
+*公開サイトの打者ページ（2026-12-04 に撮影）。選手ごとに、昨季の wOBA・Marcel 予測・機械学習の予測・80% の幅が並びます。見出しを押すと並べ替えられます。*
 
 ```mermaid
 flowchart LR
@@ -33,13 +33,16 @@ flowchart LR
   B --> D["Marcel 法<br>（比較の基準）"]
   C --> E["来年の予測<br>predictions/*.csv"]
   D --> E
-  E --> F["Streamlit アプリで表示"]
+  E --> F["公開サイト（GitHub Pages）で表示"]
 ```
 
 | 環境 | URL |
 |---|---|
-| 本番 | https://baseball-mlops.streamlit.app/ |
-| 開発（Spring Training 検証） | https://baseball-mlops-dev.streamlit.app/ |
+| 公開サイト（GitHub Pages） | https://yasumorishima.github.io/baseball-mlops/ |
+| 旧 Streamlit（本番、公開サイトに移行） | https://baseball-mlops.streamlit.app/ |
+| 旧 Streamlit（開発 develop、Spring Training 検証。更新停止） | https://baseball-mlops-dev.streamlit.app/ |
+
+公開サイトは `site/`（HTML/JS + Plotly）と `site_build/build.py`（`predictions/` から `site.json` を作る。数字はアプリと同じ `streamlit/app_views.py` で計算）で、`.github/workflows/pages.yml` が `master` への push ごとに作り直します。`tests/test_site_data.py` がアプリ（AppTest）の全ページ・全並び替えとサイトのデータが同じことを確かめます。ローカルでアプリを開くには `streamlit run streamlit/app.py`。
 
 ## 解説記事
 
@@ -106,7 +109,7 @@ CV results (0.0281 / 0.521) and holdout results (0.0291 / 0.484) are consistent 
 | データ基盤 | **[Hugging Face `yasumorishima/mlb-stats`](https://huggingface.co/datasets/yasumorishima/mlb-stats)**（[mlb-data-pipeline](https://github.com/yasumorishima/mlb-data-pipeline) が毎週更新） |
 | 球場補正 | savant-extras で FanGraphs から動的取得（pf_5yr） |
 | モデル管理 | W&B Model Registry（production タグ自動昇格） |
-| ダッシュボード | Streamlit — Marcel / ML / Bayes 3列比較・Spring Training 検証 |
+| ダッシュボード | GitHub Pages の静的サイト（`site/`）— Marcel / ML / Bayes 3列比較・バックテスト。Streamlit 版はローカル用 |
 | 通知 | Discord Webhook |
 
 ---
@@ -124,9 +127,10 @@ CV results (0.0281 / 0.521) and holdout results (0.0291 / 0.484) are consistent 
   ↑ Weekly Retrain 退役前の最終モデルを保持
   `api/main.py` が参照する設計（API は未デプロイ。Streamlit は `predictions/*.csv` を直接読む）
 
-[Streamlit — 本番 / 開発 2 環境]
-  本番 (master)  打者 wOBA / 投手 xFIP 予測ランキング + Marcel vs ML 散布図
-  開発 (develop) 上記 + Spring Training 2026 実績 vs 予測 リアルタイム検証
+[公開サイト — GitHub Pages (master, .github/workflows/pages.yml)]
+  打者 wOBA / 投手 xFIP 予測ランキング + Marcel vs ML 散布図 + バックテスト
+  （site_build/build.py が predictions/ から事前計算。Streamlit 版 streamlit/app.py はローカル用）
+[旧 Streamlit 開発 (develop)]  Spring Training 2026 実績 vs 予測（更新停止）
 ```
 
 ---
@@ -176,7 +180,7 @@ CV results (0.0281 / 0.521) and holdout results (0.0291 / 0.484) are consistent 
 ## ブランチ戦略
 
 ```
-master  ─→  baseball-mlops.streamlit.app     （本番）
+master  ─→  yasumorishima.github.io/baseball-mlops （本番、GitHub Pages）
   ↑ PR merge
 develop ─→  baseball-mlops-dev.streamlit.app  （開発・検証）
 ```

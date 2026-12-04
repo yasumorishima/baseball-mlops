@@ -1,0 +1,58 @@
+:root {
+  --bg: #ffffff; --surface: #f6f7f9; --ink: #262730; --ink2: #555867; --muted: #808495; --grid: #e4e6eb;
+  --accent: #ff4b4b; --blue: #1a73e8; --good: #09ab3b; --bad: #ff2b2b;
+  --ok-bg: #dff5e5; --ok-ink: #177233; --warn-bg: #fff6d6; --warn-ink: #926c05; --info-bg: #e2effc; --info-ink: #1c5694;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: var(--blue); }
+header.top, main, footer { max-width: 1280px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+header.top { padding-top: 14px; border-bottom: 1px solid var(--grid); padding-bottom: 10px; }
+header.top h1 { margin: 0 0 10px; font-size: 1.9rem; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; }
+nav a, .seg button { text-decoration: none; color: var(--ink2); padding: 6px 12px; border-radius: 8px;
+  border: 1px solid var(--grid); background: var(--bg); font-size: .95rem; cursor: pointer; font-family: inherit; }
+nav a.on, .seg button.on { border-color: var(--accent); color: var(--ink); background: #fff0f0; }
+main { padding-top: 6px; padding-bottom: 40px; }
+main h2 { font-size: 1.6rem; margin: 18px 0 10px; }
+main h3 { font-size: 1.2rem; margin: 22px 0 8px; }
+footer { color: var(--muted); font-size: .8rem; border-top: 1px solid var(--grid); padding-top: 14px; padding-bottom: 24px; }
+.muted { color: var(--muted); } .small { font-size: .85rem; }
+.label { font-size: .85rem; color: var(--ink2); margin: 10px 0 4px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--grid); margin-top: 10px; }
+.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 14px; cursor: pointer;
+  color: var(--ink2); font-size: 1rem; font-family: inherit; }
+.tabs button.on { border-bottom-color: var(--accent); color: var(--accent); }
+.tscroll { overflow: auto; max-height: 600px; border: 1px solid var(--grid); border-radius: 8px; }
+.tscroll.auto { max-height: none; }
+table.df { border-collapse: collapse; font-size: .9rem; width: 100%; }
+table.df th, table.df td { padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+table.df th { position: sticky; top: 0; background: var(--surface); text-align: left; font-weight: 600; color: var(--ink2);
+  cursor: pointer; user-select: none; }
+table.df th.sorted::after { content: " ▼"; font-size: .7em; } table.df th.sorted.asc::after { content: " ▲"; }
+table.df th.num { text-align: right; }
+table.df td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.df td.idx, table.df th.idx { color: var(--muted); text-align: right; background: var(--surface); }
+.chart { width: 100%; min-height: 300px; }
+.alert { padding: 12px 14px; border-radius: 8px; margin: 10px 0; }
+.alert.ok { background: var(--ok-bg); color: var(--ok-ink); } .alert.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.alert.info { background: var(--info-bg); color: var(--info-ink); }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.metric .ml { font-size: .85rem; color: var(--ink2); } .metric .mv { font-size: 1.9rem; }
+.metric .md { font-size: .85rem; display: inline-block; padding: 1px 8px; border-radius: 10px; }
+.metric .md.up { color: var(--good); background: #e5f7eb; } .metric .md.down { color: var(--bad); background: #fde8e8; }
+.cap { color: var(--muted); font-size: .85rem; margin: 6px 0; }
+details { border: 1px solid var(--grid); border-radius: 8px; padding: 8px 12px; margin: 18px 0; }
+details summary { cursor: pointer; }
+table.md { border-collapse: collapse; } table.md th, table.md td { border: 1px solid var(--grid); padding: 6px 10px; text-align: left; }
+code { background: var(--surface); padding: 1px 4px; border-radius: 4px; }
+@media (max-width: 768px) {
+  header.top h1 { font-size: 1.5rem; }
+  nav a, .seg button { padding: 5px 9px; font-size: .85rem; }
+  table.df { font-size: .8rem; } table.df th, table.df td { padding: 4px 6px; }
+  .metric .mv { font-size: 1.3rem; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  table.md td, table.md th { padding: 4px 6px; font-size: .85rem; }
+}
