@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>baseball-mlops</title>
+<meta name="description" content="MLB 打者 wOBA・投手 xFIP の翌年予測（ML / Bayes / アンサンブル）と Marcel 法の比較、年度別バックテスト。">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.0/plotly.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <h1>⚾ baseball-mlops</h1>
+  <nav id="nav" aria-label="ページを選択">
+    <a href="#batter">打者 wOBA 予測</a>
+    <a href="#pitcher">投手 xFIP 予測</a>
+    <a href="#spring">🌸 Spring Training 検証</a>
+    <a href="#backtest">Backtest</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+<main id="app"><p class="muted">読み込み中…</p></main>
+<footer>
+  データ: Baseball Savant（MLBAM）、MLB Stats API（Hugging Face <a href="https://huggingface.co/datasets/yasumorishima/mlb-stats">yasumorishima/mlb-stats</a> 経由）、FanGraphs（過去の特徴量、pybaseball 経由）。
+  表示している予測は 2026 年開幕前に固定したもので（<code>predictions/</code>）、数字はすべてリポジトリのファイルから事前に計算しています。
+  コード MIT — <a href="https://github.com/yasumorishima/baseball-mlops">GitHub</a>
+</footer>
+</body>
+</html>
