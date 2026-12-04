@@ -39,10 +39,8 @@ flowchart LR
 | 環境 | URL |
 |---|---|
 | 公開サイト（GitHub Pages） | https://yasumorishima.github.io/baseball-mlops/ |
-| 旧 Streamlit（本番、公開サイトに移行） | https://baseball-mlops.streamlit.app/ |
-| 旧 Streamlit（開発 develop、Spring Training 検証。更新停止） | https://baseball-mlops-dev.streamlit.app/ |
 
-公開サイトは `site/`（HTML/JS + Plotly）と `site_build/build.py`（`predictions/` から `site.json` を作る。数字はアプリと同じ `streamlit/app_views.py` で計算）で、`.github/workflows/pages.yml` が `master` への push ごとに作り直します。`tests/test_site_data.py` がアプリ（AppTest）の全ページ・全並び替えとサイトのデータが同じことを確かめます。ローカルでアプリを開くには `streamlit run streamlit/app.py`。
+公開サイトは `site/`（HTML/JS + Plotly）と `site_build/build.py`（`predictions/` から `site.json` を作る。数字はアプリと同じ `streamlit/app_views.py` で計算）で、`.github/workflows/pages.yml` が `master` への push ごとに作り直します。`tests/test_site_data.py` がアプリ（AppTest）の全ページ・全並び替えとサイトのデータが同じことを確かめます。ローカルでアプリを開くには `streamlit run streamlit/app.py`。Streamlit Community Cloud の公開（本番・develop とも）は 2026-12-04 に削除しました。
 
 ## 解説記事
 
@@ -182,7 +180,7 @@ CV results (0.0281 / 0.521) and holdout results (0.0291 / 0.484) are consistent 
 ```
 master  ─→  yasumorishima.github.io/baseball-mlops （本番、GitHub Pages）
   ↑ PR merge
-develop ─→  baseball-mlops-dev.streamlit.app  （開発・検証）
+develop ─→  （公開なし。開発・検証用ブランチ）
 ```
 
 - `develop` で Spring Training 検証・UI 改善・モデル改善を試す
