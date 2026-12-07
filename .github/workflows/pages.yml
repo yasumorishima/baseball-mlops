@@ -87,7 +87,36 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.dep.outputs.page_url }}
+      url: ${{ steps.dep2.outputs.page_url || steps.dep.outputs.page_url }}
     steps:
+      # deploy-pages can fail for a moment on GitHub's side; one more try after a pause
+      # keeps such a run green. Two failures in a row still fail the job.
       - id: dep
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before the second try
+        if: steps.dep.outcome == 'failure'
+        run: sleep 90
+      - id: dep2
+        if: steps.dep.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+  report:
+    # Says in an issue whether a failure needs the owner (temporary or not), and closes that
+    # issue when a later run succeeds. It never changes this run's result.
+    needs: [test, build, deploy]
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/ci_report.py
