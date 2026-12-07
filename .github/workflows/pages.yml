@@ -7,6 +7,10 @@ name: Pages
 # the site, the build, the app's shared module or predictions/ rebuilds it.
 # tests/test_site_data.py runs the app with AppTest and compares every view with
 # site.json; the deploy waits for it.
+# Two jobs for the upload and the deploy on purpose: deploy-pages looks the artifact up by
+# listing the run's artifacts, and in the same job as the upload that list can still be empty
+# (mlb-bat-tracking-dashboard run 47908349950, 2026-12-07: "Found 0 artifact(s)" 0.7 s after
+# the upload was finalised).
 
 on:
   push:
@@ -49,16 +53,14 @@ jobs:
           API_URL: http://127.0.0.1:9   # the app's optional model-info call fails fast
         run: python -m pytest -q tests
 
-  deploy:
+  build:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.dep.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -76,5 +78,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
       - id: dep
         uses: actions/deploy-pages@v4
