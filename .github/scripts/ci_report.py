@@ -40,7 +40,8 @@ TESTS = re.compile(
     r"^(FAILED|ERROR) \S*tests?[/\\]\S+"
     r"|^=+ .*\b\d+ (failed|errors?)\b.*=+$"
     r"|errors? during collection"
-    r"|^\d+ OK, [1-9]\d* NG\b",
+    r"|^\d+ OK, [1-9]\d* NG\b"
+    r"|\b\d+ of \d+ FAIL \d+ \S+ \.\.\.",         # dbt: a data test returned rows
     re.M,
 )
 # Searched only in the lines the runner itself marked as errors.
@@ -74,10 +75,11 @@ KIND_JA = {
 }
 RANK = {"github": 0, "network": 1, "tests": 2, "unknown": 3}
 _STAMP = re.compile(r"^﻿?\d{4}-\d\d-\d\dT[\d:.]+Z ")
+_ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")       # dbt and others colour their output
 
 
 def clean(log: str) -> list[str]:
-    return [_STAMP.sub("", line) for line in log.splitlines()]
+    return [_STAMP.sub("", _ANSI.sub("", line)) for line in log.splitlines()]
 
 
 def classify(log: str) -> tuple[str, list[str], list[str]]:
@@ -90,6 +92,8 @@ def classify(log: str) -> tuple[str, list[str], list[str]]:
     window = "\n".join(before)
     err_text = "\n".join(errors)
     tail = [l for l in before if l.strip() and not l.startswith("##[")][-TAIL:]
+    failing = [l for l in before if TESTS.search(l) and l not in tail][:4]
+    tail = failing + tail          # name the failing test even when it printed early
     if TESTS.search(window):
         kind = "tests"
     elif GITHUB.search(err_text):
@@ -160,8 +164,10 @@ def decide(needs: dict) -> str:
 # ---- GitHub (gh CLI) -------------------------------------------------------
 def gh(*args, data=None, text=False):
     for attempt in range(TRIES):
-        p = subprocess.run(["gh", "api", *args], input=json.dumps(data) if data is not None else None,
-                           capture_output=True, text=True)
+        p = _gh_once(args, data)
+        if p.returncode and "--allow-escape-sequences" in p.stderr:
+            # Newer gh refuses to print a coloured log (dbt) unless told to.
+            p = _gh_once(("--allow-escape-sequences", *args), data)
         if not p.returncode or not re.search(r"HTTP 5\d\d|timeout|connection", p.stderr, re.I):
             break
         if attempt < TRIES - 1:
@@ -169,6 +175,11 @@ def gh(*args, data=None, text=False):
     if p.returncode:
         raise RuntimeError(f"gh api {' '.join(args[:3])}: {p.stderr.strip()[:300]}")
     return p.stdout if text else (json.loads(p.stdout) if p.stdout.strip() else None)
+
+
+def _gh_once(args, data):
+    return subprocess.run(["gh", "api", *args], input=json.dumps(data) if data is not None else None,
+                          capture_output=True, text=True)
 
 
 def failed_jobs(repo, run_id):

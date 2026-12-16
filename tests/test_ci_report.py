@@ -162,3 +162,36 @@ def test_reporting_never_turns_a_run_red_and_a_missing_log_is_not_temporary(tmp_
     nolog = GH.replace("print(" + repr(PAGES) + ")", "sys.stderr.write('HTTP 404'); sys.exit(1)")
     rc, out, _ = _run(tmp_path, monkeypatch, nolog, "--mode", "fail", "--dry-run")
     assert rc == 0 and "対応が必要" in out and "ログを取得できませんでした" in out
+
+
+DBT = "\n".join(T + l for l in [                        # mlb-data-pipeline run 49321042142
+    "\x1b[0m15:24:22  75 of 91 FAIL 3 assert_fip_matches_statsapi ......... [\x1b[31mFAIL 3\x1b[0m in 0.02s]",
+    "\x1b[0m15:24:23  81 of 91 PASS assert_scouting_reliability_recomputed .. [\x1b[32mPASS\x1b[0m in 0.04s]",
+    "\x1b[0m15:24:23  Done. PASS=79 WARN=1 ERROR=1 SKIP=10 NO-OP=0 REUSED=0 TOTAL=91",
+    "##[error]Process completed with exit code 1.",
+])
+
+
+def test_a_dbt_data_test_failure_is_a_test_failure_and_is_named():
+    lines = DBT.splitlines()
+    long = "\n".join(lines[:1] + [T + "15:24:23  more output"] * 10 + lines[1:])   # as in the real log
+    kind, _, tail = C.classify(long)
+    assert kind == "tests"
+    assert any("assert_fip_matches_statsapi" in l for l in tail)
+    assert not any("\x1b" in l for l in tail)                     # colour codes removed
+    passing = DBT.replace("FAIL 3 assert_fip", "PASS assert_fip")
+    assert C.classify(passing)[0] == "unknown"                    # a PASS line is not a failure
+
+
+def test_a_coloured_log_that_gh_refuses_is_fetched_with_the_flag(tmp_path, monkeypatch):
+    # gh >= 2.9x refuses to print escape sequences unless --allow-escape-sequences is given.
+    refuse = GH.replace(
+        "if url.endswith('/logs'): print(" + repr(PAGES) + ")",
+        "if url.endswith('/logs') and '--allow-escape-sequences' not in a:\n"
+        "    sys.stderr.write('the response contains terminal escape sequences; "
+        "pass --allow-escape-sequences to output it anyway'); sys.exit(1)\n"
+        "elif url.endswith('/logs'): print(" + repr(DBT) + ")")
+    rc, out, calls = _run(tmp_path, monkeypatch, refuse, "--mode", "fail", "--dry-run")
+    assert rc == 0 and "テストの失敗" in out and "ログを取得できませんでした" not in out
+    logs = [c for c in calls if c[-1].endswith("/logs")]
+    assert len(logs) == 2 and "--allow-escape-sequences" in logs[1]
