@@ -67,3 +67,9 @@ Nothing else is pending. Retraining for 2027 is **not** a task: it needs a featu
 
 ## Credits (keep in README)
 Baseball Savant (MLBAM), MLB Stats API (via HF `yasumorishima/mlb-stats`), FanGraphs (historical features via pybaseball), Chadwick Register (ODC-By 1.0) if used.
+
+## 一時ファイルの置き方（2026-12-20）
+
+- 一時ファイル（確認用スクリプト・画面写真・ログ・PR の本文の下書き）はリポジトリに置かず、セッションの一時フォルダ（クラウドは scratchpad、ローカルは決めた作業用フォルダ）に置く。
+- 一時フォルダの直下にはファイルを置かない。`tasks/<作業名>/` を作り、その中だけに置く。何度も使う道具は `bin/`、終わった作業は `archive/` に移す。
+- 一時フォルダの `README.md` にこの決まりを書いておき、作業の前に読む。
