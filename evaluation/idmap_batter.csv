@@ -1,0 +1,538 @@
+player,Team,player_id,status
+Christian Vazquez,MIN,543877,ok
+Jose Herrera,ARI,645444,ok
+Tyler Wade,SDP,642180,ok
+Jacob Stallings,- - -,607732,ok
+Austin Hedges,CLE,595978,ok
+Eric Haase,MIL,606992,ok
+Martin Maldonado,SDP,455117,ok
+Elias Diaz,SDP,553869,ok
+Vidal Brujan,- - -,660644,ok
+Reese McGuire,CHC,624512,ok
+Ramon Urias,- - -,602104,ok
+Emmanuel Rivera,BAL,656896,ok
+Kevin Newman,LAA,621028,ok
+Michael Toglia,COL,669911,ok
+Jonah Heim,TEX,641680,ok
+Gio Urshela,ATH,570482,ok
+Kyle Farmer,COL,571657,ok
+Santiago Espinal,CIN,669289,ok
+Derek Hill,- - -,656537,ok
+Jon Berti,CHC,542932,ok
+Enrique Hernandez,LAD,571771,ok
+Travis d'Arnaud,LAA,518595,ok
+Oswald Peraza,- - -,672724,ok
+Riley Adams,WSN,656180,ok
+Connor Wong,BOS,657136,ok
+Joey Bart,PIT,663698,ok
+Freddy Fermin,- - -,666023,ok
+Tim Anderson,LAA,641313,ok
+Jose Trevino,CIN,624431,ok
+Jose Iglesias,SDP,578428,ok
+Dylan Moore,- - -,664238,ok
+Chris Taylor,- - -,621035,ok
+Javier Baez,DET,595879,ok
+Orlando Arcia,- - -,606115,ok
+Jonah Bride,- - -,681146,ok
+Austin Wynns,- - -,642851,ok
+Nate Eaton,BOS,681987,ok
+Oswaldo Cabrera,NYY,665828,ok
+Adam Frazier,- - -,624428,ok
+Alex Jackson,BAL,656577,ok
+Josh Rojas,CHW,668942,ok
+Brayan Rocchio,CLE,677587,ok
+Andy Ibanez,DET,628451,ok
+Mauricio Dubon,HOU,643289,ok
+Isiah Kiner-Falefa,- - -,643396,ok
+Nick Allen,ATL,669397,ok
+Paul DeJong,WSN,657557,ok
+Ben Rortvedt,- - -,666163,ok
+Thairo Estrada,COL,642731,ok
+Colton Cowser,BAL,681297,ok
+Jerar Encarnacion,SFG,666464,ok
+Tim Tawa,ARI,694374,ok
+Donovan Solano,- - -,456781,ok
+Brendan Rodgers,HOU,663898,ok
+Jonny DeLuca,TBR,676356,ok
+Patrick Bailey,SFG,672275,ok
+Leo Rivas,SEA,660844,ok
+Daniel Schneemann,CLE,682177,ok
+Max Schuemann,ATH,680474,ok
+Tyrone Taylor,NYM,621438,ok
+Sam Haggerty,TEX,664059,ok
+Hunter Feduccia,- - -,676439,ok
+Chas McCormick,HOU,676801,ok
+Garrett Hampson,- - -,641658,ok
+Kyle Isbel,KCR,664728,ok
+Gabriel Arias,CLE,672356,ok
+Ezequiel Duran,TEX,677649,ok
+Hunter Renfroe,KCR,592669,ok
+Vinny Capra,- - -,681962,ok
+Wilmer Flores,SFG,527038,ok
+Taylor Trammell,HOU,666211,ok
+Graham Pauley,MIA,688363,ok
+Liover Peguero,PIT,678894,ok
+Cooper Hummel,- - -,669450,ok
+Drew Millas,WSN,686452,ok
+Nick Gonzales,PIT,693304,ok
+Jarred Kelenic,ATL,672284,ok
+Darell Hernaiz,ATH,687231,ok
+Connor Joe,- - -,656582,ok
+Kyle Higashioka,TEX,543309,ok
+Oscar Gonzalez,SDP,660757,ok
+Ryan Fitzgerald,MIN,680837,ok
+Michael A. Taylor,CHW,572191,ok
+Nick Maton,CHW,665155,ok
+Jordan Walker,STL,691023,ok
+Luis Vazquez,BAL,676679,ok
+Jorge Mateo,BAL,622761,ok
+Tyler Heineman,TOR,623168,ok
+Luis Urias,ATH,649966,ok
+Daniel Johnson,- - -,669288,ok
+Nick Fortes,- - -,663743,ok
+Henry Davis,PIT,680779,ok
+Liam Hicks,MIA,689414,ok
+Curtis Mead,- - -,678554,ok
+Trey Sweeney,DET,700242,ok
+Dane Myers,MIA,667472,ok
+Hyeseong Kim,LAD,808975,ok
+Adolis Garcia,TEX,666969,ok
+Victor Robles,SEA,645302,ok
+Michael Helman,TEX,680737,ok
+Johan Rojas,PHI,679032,ok
+Ke'Bryan Hayes,- - -,663647,ok
+Travis Jankowski,- - -,608671,ok
+Hayden Senger,NYM,663584,ok
+DaShawn Keirsey Jr.,MIN,680577,ok
+Carlos Santana,- - -,467793,ok
+Jake McCarthy,ARI,664983,ok
+Alan Roden,- - -,702176,ok
+Christian Moore,LAA,695681,ok
+Drew Gilbert,SFG,687551,ok
+Michael Massey,KCR,686681,ok
+Miguel Rojas,LAD,500743,ok
+Jacob Amaya,CHW,676070,ok
+Will Robertson,- - -,683770,ok
+Jorbit Vivas,NYY,678391,ok
+Coby Mayo,BAL,691723,ok
+Angel Martinez,CLE,682657,ok
+Javier Sanoja,MIA,691594,ok
+Brett Harris,ATH,695391,ok
+Victor Scott II,STL,687363,ok
+Nathan Church,STL,701675,ok
+J.C. Escarra,NYY,641555,ok
+Nick Castellanos,PHI,592206,ok
+Yohel Pozo,STL,650968,ok
+David Hamilton,BOS,666152,ok
+Pavin Smith,ARI,656976,ok
+Nick Sogard,BOS,686765,ok
+Mitch Garver,SEA,641598,ok
+Blaze Alexander,ARI,677942,ok
+Gustavo Campero,LAA,672569,ok
+Jose Caballero,- - -,676609,ok
+Rafael Marchan,PHI,665561,ok
+Blake Perkins,MIL,663368,ok
+Leody Taveras,- - -,665750,ok
+Justyn-Henry Malloy,DET,669234,ok
+Luke Raley,SEA,670042,ok
+Brandon Lockridge,- - -,663604,ok
+Taylor Walls,TBR,670764,ok
+Jorge Barrosa,ARI,678489,ok
+Trevor Story,BOS,596115,ok
+Brooks Lee,MIN,686797,ok
+Lane Thomas,CLE,657041,ok
+Ildemaro Vargas,ARI,545121,ok
+John Rave,KCR,670231,ok
+Rhys Hoskins,MIL,656555,ok
+Jake Mangum,TBR,663968,ok
+Kristian Campbell,BOS,692225,ok
+Sam Hilliard,COL,656541,ok
+Griffin Conine,MIA,665052,ok
+Myles Straw,TOR,664702,ok
+Gavin Lux,CIN,666158,ok
+Luis Rengifo,LAA,650859,ok
+Robert Hassell III,WSN,690987,ok
+James Outman,- - -,681546,ok
+Cole Young,SEA,702284,ok
+Brenton Doyle,COL,686668,ok
+Kyren Paris,LAA,677347,ok
+Anthony Seigler,MIL,678011,ok
+Spencer Horwitz,PIT,687462,ok
+Cody Freeman,TEX,683227,ok
+Zack Gelof,ATH,680869,ok
+Willie MacIver,ATH,680862,ok
+Nolan Arenado,STL,571448,ok
+Jeimer Candelario,CIN,600869,ok
+Andruw Monasterio,MIL,655316,ok
+Josh Lowe,TBR,666139,ok
+Mickey Gasper,MIN,681508,ok
+Ronny Mauricio,NYM,677595,ok
+Kyle Karros,COL,691720,ok
+Keibert Ruiz,WSN,660688,ok
+Royce Lewis,MIN,668904,ok
+Jac Caglianone,KCR,695506,ok
+Andrew Knizner,SFG,668800,ok
+Nick Martini,COL,605361,ok
+LaMonte Wade Jr.,- - -,664774,ok
+Jesse Winker,NYM,608385,ok
+Will Wagner,- - -,695238,ok
+Justin Turner,CHC,457759,ok
+Luisangel Acuna,NYM,682668,ok
+Matt Mervis,MIA,670223,ok
+Bryce Johnson,SDP,669369,ok
+Brett Wisely,- - -,689172,ok
+Austin Hays,CIN,669720,ok
+Andres Gimenez,TOR,665926,ok
+David Fry,CLE,681807,ok
+Drew Waters,KCR,671221,ok
+DJ LeMahieu,NYY,518934,ok
+Pedro Pages,STL,686780,ok
+Eli White,ATL,642201,ok
+Marcelo Mayer,BOS,691785,ok
+Luke Keaschall,MIN,807712,ok
+Ronny Simon,- - -,682927,ok
+Heston Kjerstad,BAL,677008,ok
+Logan O'Hoppe,LAA,681351,ok
+Caleb Durbin,MIL,702332,ok
+Braxton Fulford,COL,690924,ok
+Jason Heyward,SDP,518792,ok
+Dylan Carlson,BAL,666185,ok
+Jacob Melton,HOU,689200,ok
+Warming Bernabel,COL,682653,ok
+Chandler Simpson,TBR,802415,ok
+Carson Williams,TBR,700246,ok
+Adrian Del Castillo,ARI,680728,ok
+Adael Amador,COL,691182,ok
+Alex Verdugo,ATL,657077,ok
+Cam Smith,HOU,701358,ok
+Jorge Soler,LAA,624585,ok
+Moises Ballesteros,CHC,694208,ok
+Andres Chaparro,WSN,665953,ok
+Alek Thomas,ARI,677950,ok
+Edgar Quero,CHW,700337,ok
+Abraham Toro,BOS,647351,ok
+Joshua Palacios,CHW,641943,ok
+Jace Jung,DET,690291,ok
+Dominic Smith,SFG,642086,ok
+Tyler Locklear,ARI,682988,ok
+Tyler Stephenson,CIN,663886,ok
+Stuart Fairchild,ATL,656413,ok
+Eric Wagaman,MIA,676572,ok
+Zack Short,HOU,670097,ok
+Jack Suwinski,PIT,669261,ok
+Jake Fraley,- - -,641584,ok
+Jeremiah Jackson,BAL,669236,ok
+Ben Williamson,SEA,810938,ok
+Jacob Wilson,ATH,805779,ok
+Nolan Jones,CLE,666134,ok
+C.J. Kayfus,CLE,692216,ok
+Thomas Saggese,STL,695336,ok
+Chase Meidroth,CHW,805367,ok
+Joey Ortiz,MIL,687401,ok
+JJ Bleday,ATH,668709,ok
+Jordan Beck,COL,687597,ok
+Matt Shaw,CHC,807713,ok
+Willi Castro,- - -,650489,ok
+Sam Huff,SFG,669087,ok
+Sean Bouchard,COL,656248,ok
+Everson Pereira,TBR,677592,ok
+Mike Tauchman,CHW,643565,ok
+Jared Triolo,PIT,669707,ok
+Josh Jung,TEX,673962,ok
+Nick Yorke,PIT,694377,ok
+Yanquiel Fernandez,COL,692585,ok
+Mark Canha,KCR,592192,ok
+Ryan Ritter,COL,690022,ok
+Jesus Sanchez,- - -,660821,ok
+Matt Thaiss,- - -,642136,ok
+Carson Kelly,CHC,608348,ok
+Isaac Collins,MIL,686555,ok
+Lourdes Gurriel Jr.,ARI,666971,ok
+Tommy Edman,LAD,669242,ok
+Cedric Mullins,- - -,656775,ok
+Denzel Clarke,ATH,672016,ok
+Xavier Edwards,MIA,669364,ok
+Zach McKinstry,DET,656716,ok
+Dalton Rushing,LAD,687221,ok
+Jacob Young,WSN,696285,ok
+Jake Cronenworth,SDP,630105,ok
+Cavan Biggio,KCR,624415,ok
+Jonatan Clase,TOR,682729,ok
+Blake Dunn,CIN,694362,ok
+Christopher Morel,TBR,666624,ok
+Dylan Crews,WSN,686611,ok
+Masyn Winn,STL,691026,ok
+Blaine Crim,- - -,688760,ok
+Kameron Misner,TBR,670224,ok
+Tyler Fitzgerald,SFG,666149,ok
+Tyler Tolbert,KCR,686475,ok
+James McCann,ARI,543510,ok
+Parker Meadows,DET,678009,ok
+Joc Pederson,TEX,592626,ok
+Teoscar Hernandez,LAD,606192,ok
+Weston Wilson,PHI,642215,ok
+Matthew Lugo,LAA,683090,ok
+Nick Loftin,KCR,679845,ok
+Miguel Amaya,CHC,665804,ok
+Nacho Alvarez Jr.,ATL,805373,ok
+Anthony Santander,TOR,623993,ok
+Heliot Ramos,SFG,671218,ok
+Miles Mastrobuoni,SEA,670156,ok
+Starling Marte,NYM,516782,ok
+Jordan Lawlar,ARI,691783,ok
+Christian Encarnacion-Strand,CIN,687952,ok
+Endy Rodriguez,PIT,682848,ok
+Miguel Andujar,- - -,609280,ok
+Tristan Gray,TBR,656484,ok
+Marcus Semien,TEX,543760,ok
+Victor Caratini,HOU,605170,ok
+Jhonny Pereda,- - -,640902,ok
+Jung Hoo Lee,SFG,808982,ok
+Jake Rogers,DET,668670,ok
+Nolan Gorman,STL,669357,ok
+Luke Maile,KCR,571912,ok
+Johnathan Rodriguez,CLE,671286,ok
+Jose Tena,WSN,677588,ok
+Jonathan India,KCR,663697,ok
+Jhonkensy Noel,CLE,678877,ok
+Alex Freeland,LAD,690976,ok
+J.T. Realmuto,PHI,592663,ok
+Troy Johnston,MIA,687859,ok
+Alexander Canario,PIT,672744,ok
+Alex Call,- - -,669743,ok
+Ty France,- - -,664034,ok
+Ceddanne Rafaela,BOS,678882,ok
+Bryce Teodosio,LAA,669326,ok
+Brady House,WSN,691781,ok
+Bo Naylor,CLE,666310,ok
+Matt McLain,CIN,680574,ok
+Joey Loperfido,TOR,694388,ok
+Jake Meyers,HOU,676694,ok
+Samuel Basallo,BAL,694212,ok
+Will Wilson,CLE,669717,ok
+Josh Smith,TEX,669701,ok
+Otto Kemp,PHI,805249,ok
+Alejandro Osuna,TEX,696030,ok
+Ryan Mountcastle,BAL,663624,ok
+Tommy Pham,PIT,502054,ok
+Zach Dezenzo,HOU,701305,ok
+MJ Melendez,KCR,669004,ok
+J.P. Crawford,SEA,641487,ok
+Ernie Clement,TOR,676391,ok
+Andy Pages,LAD,681624,ok
+Nathan Lukes,TOR,664770,ok
+Yoan Moncada,LAA,660162,ok
+Tyler Freeman,COL,671289,ok
+Sal Frelick,MIL,686217,ok
+Danny Jansen,- - -,643376,ok
+Trevor Larnach,MIN,663616,ok
+Christian Walker,HOU,572233,ok
+Wenceel Perez,DET,672761,ok
+Lawrence Butler,ATH,671732,ok
+Ezequiel Tovar,COL,678662,ok
+Andrew Vaughn,- - -,683734,ok
+Christian Koss,SFG,683766,ok
+Max Muncy,ATH,691777,shared_name
+Enmanuel Valdez,PIT,665839,ok
+Ha-seong Kim,- - -,673490,ok
+Bryan De La Cruz,ATL,650559,ok
+Jackson Holliday,BAL,702616,ok
+Harrison Bader,- - -,664056,ok
+Gary Sanchez,BAL,596142,ok
+Nasim Nunez,WSN,683083,ok
+Jurickson Profar,ATL,595777,ok
+Matt Vierling,DET,663837,ok
+Michael Harris II,ATL,671739,ok
+Dylan Beavers,BAL,687637,ok
+Masataka Yoshida,BOS,807799,ok
+Alec Bohm,PHI,664761,ok
+Randal Grichuk,- - -,545341,ok
+Ryan McMahon,- - -,641857,ok
+Otto Lopez,MIA,672640,ok
+Connor Norby,MIA,681393,ok
+Michael Conforto,LAD,624424,ok
+Eugenio Suarez,- - -,553993,ok
+Luis Garcia Jr.,WSN,671277,ok
+Ozzie Albies,ATL,645277,ok
+Spencer Steer,CIN,668715,ok
+Anthony Volpe,NYY,683011,ok
+Sean Murphy,ATL,669221,ok
+Ryan Jeffers,MIN,680777,ok
+Luis Matos,SFG,682641,ok
+Luis Torrens,NYM,620443,ok
+Mike Yastrzemski,- - -,573262,ok
+Kerry Carpenter,DET,681481,ok
+Austin Slater,- - -,596103,ok
+Garrett Mitchell,MIL,669003,ok
+Joey Wiemer,MIA,686894,ok
+Oneil Cruz,PIT,665833,ok
+Hunter Goodman,COL,696100,ok
+Agustin Ramirez,MIA,682663,ok
+Paul Goldschmidt,NYY,502671,ok
+Kody Clemens,- - -,665019,ok
+Luis Arraez,SDP,650333,ok
+Max Muncy,LAD,571970,shared_name
+Jake Burger,TEX,669394,ok
+Jose Fermin,STL,665877,ok
+Tim Elko,CHW,671284,ok
+Steven Kwan,CLE,680757,ok
+Edmundo Sosa,PHI,624641,ok
+Daulton Varsho,TOR,662139,ok
+Jeff McNeil,NYM,643446,ok
+Seth Brown,ATH,664913,ok
+Zach Neto,LAA,687263,ok
+Dillon Dingler,DET,693307,ok
+Triston Casas,BOS,671213,ok
+Bryson Stott,PHI,681082,ok
+Jakob Marsee,MIA,805300,ok
+Lenyn Sosa,CHW,672820,ok
+Zach Cole,HOU,805904,ok
+Austin Martin,MIN,668885,ok
+Gavin Sheets,SDP,657757,ok
+Rowdy Tellez,- - -,642133,ok
+Jeremy Pena,HOU,665161,ok
+Trea Turner,PHI,607208,ok
+Luis Robert Jr.,CHW,673357,ok
+TJ Friedl,CIN,670770,ok
+Austin Wells,NYY,669224,ok
+Kyle Teel,CHW,691019,ok
+Brooks Baldwin,CHW,681460,ok
+Noelvi Marte,CIN,682622,ok
+Max Kepler,PHI,596146,ok
+Nico Hoerner,CHC,663538,ok
+Nathaniel Lowe,- - -,663993,ok
+Jackson Chourio,MIL,694192,ok
+Colt Keith,DET,690993,ok
+Matt Wallner,MIN,670242,ok
+Kyle Manzardo,CLE,700932,ok
+Tyler O'Neill,BAL,641933,ok
+Casey Schmitt,SFG,669477,ok
+Amed Rosario,- - -,642708,ok
+Andrew McCutchen,PIT,457705,ok
+Brett Baty,NYM,683146,ok
+Yainer Diaz,HOU,673237,ok
+Brandon Marsh,PHI,669016,ok
+Brandon Lowe,TBR,664040,ok
+Ryan Noda,- - -,676116,ok
+Jose Altuve,HOU,514888,ok
+Jasson Dominguez,NYY,691176,ok
+Andrew Benintendi,CHW,643217,ok
+Will Benson,CIN,666181,ok
+Isaac Paredes,HOU,670623,ok
+Romy Gonzalez,BOS,663853,ok
+Jonathan Aranda,TBR,666018,ok
+Carlos Narvaez,BOS,665966,ok
+Heriberto Hernandez,MIA,681715,ok
+Mark Vientos,NYM,668901,ok
+Evan Carter,TEX,694497,ok
+Bob Seymour,TBR,676044,ok
+Colby Thomas,ATH,687515,ok
+Josh Bell,WSN,605137,ok
+Bryan Reynolds,PIT,668804,ok
+Nick Kurtz,ATH,701762,ok
+Jackson Merrill,SDP,701538,ok
+Ian Happ,CHC,664023,ok
+Giancarlo Stanton,NYY,519317,ok
+Jordan Westburg,BAL,676059,ok
+Jorge Polanco,SEA,593871,ok
+Ramon Laureano,- - -,657656,ok
+Xander Bogaerts,SDP,593428,ok
+Daylen Lile,WSN,695734,ok
+Gabriel Moreno,ARI,672515,ok
+Ivan Herrera,STL,671056,ok
+Roman Anthony,BOS,701350,ok
+Ryan O'Hearn,- - -,656811,ok
+Dansby Swanson,CHC,621020,ok
+Carlos Correa,- - -,621043,ok
+Edouard Julien,MIN,666397,ok
+Josh Naylor,- - -,647304,ok
+Trent Grisham,NYY,663757,ok
+Gleyber Torres,DET,650402,ok
+Mickey Moniak,COL,666160,ok
+CJ Abrams,WSN,682928,ok
+Miguel Vargas,CHW,678246,ok
+William Contreras,MIL,661388,ok
+Shea Langeliers,ATH,669127,ok
+Pete Crow-Armstrong,CHC,691718,ok
+Salvador Perez,KCR,521692,ok
+Brent Rooker,ATH,667670,ok
+Spencer Torkelson,DET,679529,ok
+Carlos Cortes,ATH,666126,ok
+Maximo Acosta,MIA,691185,ok
+Lars Nootbaar,STL,663457,ok
+Willy Adames,SFG,642715,ok
+Jazz Chisholm Jr.,NYY,665862,ok
+Randy Arozarena,SEA,668227,ok
+Matt Chapman,SFG,656305,ok
+Bo Bichette,TOR,666182,ok
+Austin Riley,ATL,663586,ok
+Alec Burleson,STL,676475,ok
+Brice Turang,MIL,668930,ok
+Jarren Duran,BOS,680776,ok
+Tyler Soderstrom,ATH,691016,ok
+Jo Adell,LAA,666176,ok
+Byron Buxton,MIN,621439,ok
+Wilyer Abreu,BOS,677800,ok
+Jake Bauers,MIL,641343,ok
+Elly De La Cruz,CIN,682829,ok
+Drake Baldwin,ATL,686948,ok
+Michael Busch,CHC,683737,ok
+Adley Rutschman,BAL,668939,ok
+Brandon Nimmo,NYM,607043,ok
+Mookie Betts,LAD,605141,ok
+Willson Contreras,STL,575929,ok
+Colson Montgomery,CHW,695657,ok
+Alejandro Kirk,TOR,672386,ok
+Taylor Ward,LAA,621493,ok
+Will Smith,LAD,669257,ok
+Cody Bellinger,NYY,641355,ok
+Dominic Canzone,SEA,686527,ok
+Nolan Schanuel,LAA,694384,ok
+Sal Stewart,CIN,701398,ok
+Manny Machado,SDP,592518,ok
+Francisco Lindor,NYM,596019,ok
+Geraldo Perdomo,ARI,672695,ok
+Julio Rodriguez,SEA,677594,ok
+Marcell Ozuna,ATL,542303,ok
+Carter Jensen,KCR,695600,ok
+Francisco Alvarez,NYM,682626,ok
+Rob Refsnyder,BOS,608701,ok
+Brendan Donovan,STL,680977,ok
+Riley Greene,DET,682985,ok
+Alex Bregman,BOS,608324,ok
+Mike Trout,LAA,545361,ok
+Junior Caminero,TBR,691406,ok
+Jahmai Jones,DET,663330,ok
+Maikel Garcia,KCR,672580,ok
+Wyatt Langford,TEX,694671,ok
+Davis Schneider,TOR,676914,ok
+Seiya Suzuki,CHC,673548,ok
+Bryce Harper,PHI,547180,ok
+Addison Barger,TOR,680718,ok
+James Wood,WSN,695578,ok
+Jose Ramirez,CLE,608070,ok
+Pete Alonso,NYM,624413,ok
+Christian Yelich,MIL,592885,ok
+Ketel Marte,ARI,606466,ok
+Fernando Tatis Jr.,SDP,665487,ok
+Kyle Stowers,MIA,669065,ok
+George Springer,TOR,543807,ok
+Gunnar Henderson,BAL,683002,ok
+Ben Rice,NYY,700250,ok
+Cal Raleigh,SEA,663728,ok
+Matt Olson,ATL,621566,ok
+Vinnie Pasquantino,KCR,686469,ok
+Kyle Schwarber,PHI,656941,ok
+Bobby Witt Jr.,KCR,677951,ok
+Kyle Tucker,CHC,663656,ok
+Freddie Freeman,LAD,518692,ok
+Rafael Devers,- - -,646240,ok
+Yandy Diaz,TBR,650490,ok
+Corbin Carroll,ARI,682998,ok
+Vladimir Guerrero Jr.,TOR,665489,ok
+Yordan Alvarez,HOU,670541,ok
+Corey Seager,TEX,608369,ok
+Ronald Acuna Jr.,ATL,660670,ok
+Shohei Ohtani,LAD,660271,ok
+Aaron Judge,NYY,592450,ok
+Juan Soto,NYM,665742,ok
