@@ -3,9 +3,9 @@
 **MLB Statcast × MLOps — Player performance prediction**
 
 MLB Statcast のトラッキングデータ（打球速度・バレル率・xwOBA 等）を使い、
-Marcel 法を上回る選手成績予測モデルを運用する。
+次の年の選手成績を予測し、シーズン後に Marcel 法と比べて答え合わせをする。
 
-> **現状**: 週次自動再学習・BigQuery・BQML・Cloud Run は 2026-04-19 に退役しました（PR #9）。公開ダッシュボードは GitHub Pages の静的サイト（https://yasumorishima.github.io/baseball-mlops/、2026-12-04 から）で、`predictions/` の CSV（2026 年向けの予測）を表示するだけです。W&B Model Registry からモデルを読む `api/main.py` は現在どこにもデプロイしていません。
+> **現状**: 週次自動再学習・BigQuery・BQML・Cloud Run は 2026-04-19 に退役しました（PR #9）。公開ダッシュボードは GitHub Pages の静的サイト（https://yasumorishima.github.io/baseball-mlops/、2026-12-04 から）で、`predictions/` の CSV（2026 年向けの予測）と、その採点結果（`evaluation/results/`）を表示します。W&B Model Registry からモデルを読む `api/main.py` は現在どこにもデプロイしていません。
 > 移行の経緯・退役した構成・過去の検討事項は [docs/history.md](docs/history.md) に移しました。
 
 ## ひと目でわかる
@@ -14,17 +14,20 @@ Marcel 法を上回る選手成績予測モデルを運用する。
 
 - 打者は **wOBA**（出塁・長打をまとめた打撃の総合力。.320 前後が平均）、投手は **xFIP**（運に左右されにくい投球の実力指標。低いほど良い）を、翌年分について予測します。
 - 比べる相手は **Marcel 法**（過去3年の成績を重み付けして平均に寄せ、年齢で補正する、昔からある定番の予測方法）です。
-- **結果**: 打球速度などのトラッキングデータ（Statcast）を使った機械学習は、検証した 2020〜2025 年のうち打者は 6 年すべて、投手は 6 年中 5 年で Marcel 法より予測のはずれが小さくなりました（2025 年は調整に一度も使っていない本番テスト）。
-- **見られるもの**: [公開サイト](https://yasumorishima.github.io/baseball-mlops/)（ブラウザで開くだけ。すぐ表示されます）で、2026 年向けの選手ごとの予測と 80% の幅を一覧できます。
-- ※ 2026 年向けの予測（`predictions/`）は開幕前に保存したもので、2026 年の実際の成績との答え合わせはまだしていません。
+- **2026年の答え合わせ**: 開幕前に保存した予測は、打者も投手も Marcel 法より外れが小さくなりました（打者 377人で .0270 対 .0285、投手 320人で 0.449 対 0.483）。採点の決まりは成績を読む前に[凍結](evaluation/PREREG_2026.md)し、採点は1回だけ行いました（[すべての結果](evaluation/RESULTS_2026.md)）。
+- 差は小さく（打者 5%、投手 7%）、300打席以上の打者では差がありませんでした。1年分だけの結果です。
+- **過去の年**: 機械学習（LightGBM）だけの検証では、2020〜2025年のうち打者は6年すべて、投手は6年中5年で Marcel 法より外れが小さくなりました（2025年は調整に一度も使っていない年）。
+- **見られるもの**: [公開サイト](https://yasumorishima.github.io/baseball-mlops/)で、選手ごとの予測と実際の成績、80%の幅を見られます。
+
+![公開サイトの画面（答え合わせ、選手、過去の年）](docs/images/site_tour.gif)
+
+*公開サイトの画面です。最初の画面に答え合わせの結論が出て、選手を選ぶと予測と実際を並べて見られます。作り直すときは `node docs/site_gif.js <フォルダ>` のあと `python docs/make_readme_figs.py --site-gif <フォルダ>`。*
+
+![2026年の外れ：この予測、Marcel法、平均、前の年と同じ](docs/images/result_2026.png)
 
 ![年ごとの予測のはずれ幅：機械学習と Marcel 法の比較](docs/images/backtest_ml_vs_marcel.png)
 
-*図は `python docs/make_readme_figs.py` が `predictions/backtest/backtest_summary.json` から描いています（数字の手入力なし）。*
-
-![公開サイトの打者予測ページ（2026 年向けの予測一覧）](docs/images/site_batter.png)
-
-*公開サイトの打者ページ（2026-12-04 に撮影）。選手ごとに、昨季の wOBA・Marcel 予測・機械学習の予測・80% の幅が並びます。見出しを押すと並べ替えられます。*
+*図は `python docs/make_readme_figs.py` が `evaluation/results/results_2026.json` と `predictions/backtest/backtest_summary.json` から描いています（数字の手入力なし）。*
 
 ```mermaid
 flowchart LR
@@ -33,14 +36,15 @@ flowchart LR
   B --> D["Marcel 法<br>（比較の基準）"]
   C --> E["来年の予測<br>predictions/*.csv"]
   D --> E
-  E --> F["公開サイト（GitHub Pages）で表示"]
+  E --> G["2026年の成績で採点<br>evaluation/"]
+  G --> F["公開サイト（GitHub Pages）で表示"]
 ```
 
 | 環境 | URL |
 |---|---|
 | 公開サイト（GitHub Pages） | https://yasumorishima.github.io/baseball-mlops/ |
 
-公開サイトは `site/`（HTML/JS + Plotly）と `site_build/build.py`（`predictions/` から `site.json` を作る。数字はアプリと同じ `streamlit/app_views.py` で計算）で、`.github/workflows/pages.yml` が `master` への push ごとに作り直します。`tests/test_site_data.py` がアプリ（AppTest）の全ページ・全並び替えとサイトのデータが同じことを確かめます。ローカルでアプリを開くには `streamlit run streamlit/app.py`。Streamlit Community Cloud の公開（本番・develop とも）は 2026-12-04 に削除しました。
+公開サイトは `site/`（HTML/JS、ライブラリなし）と `site_build/build.py`（`predictions/` と `evaluation/results/` から `site.json` を作る）で、`.github/workflows/pages.yml` が `master` への push ごとに作り直します。`tests/` が、サイトの数字と結論を pandas で計算し直して確かめます。ローカルでアプリを開くには `streamlit run streamlit/app.py`。Streamlit Community Cloud の公開（本番・develop とも）は 2026-12-04 に削除しました。
 
 ## 解説記事
 
@@ -48,6 +52,15 @@ flowchart LR
 - [Can Statcast Data Improve MLB Player Performance Predictions?](https://dev.to/yasumorishima/can-statcast-data-improve-mlb-player-performance-predictions-beating-marcel-with-lightgbm-1lb5)（DEV.to）
 
 ---
+
+## 2026年の答え合わせ（開幕前に保存した予測）
+
+| | 人数 | この予測 | Marcel 法 | 差（97.5%区間） | 読み |
+|---|---|---|---|---|---|
+| 打者 wOBA | 377 | **0.0270** | 0.0285 | -0.0016（-0.0030 〜 -0.0001） | Marcel 法より良い |
+| 投手 xFIP | 320 | **0.449** | 0.483 | -0.034（-0.053 〜 -0.015） | Marcel 法より良い |
+
+外れは |予測 − 実際| の平均。詳しい数字、選手の種類ごとの結果、もう1つの予測（`develop` の版）は [evaluation/RESULTS_2026.md](evaluation/RESULTS_2026.md)。下の過去の検証とは年も選手も違うので、数字どうしは直接比べられません。
 
 ## 精度（時系列 CV バックテスト）
 
@@ -105,9 +118,9 @@ CV results (0.0281 / 0.521) and holdout results (0.0291 / 0.484) are consistent 
 | アンサンブル | 最大5モデルの逆MAE重み付き平均（動的構築） |
 | データ | MLB Statcast + Bat Tracking + Arsenal via pybaseball / savant-extras |
 | データ基盤 | **[Hugging Face `yasumorishima/mlb-stats`](https://huggingface.co/datasets/yasumorishima/mlb-stats)**（[mlb-data-pipeline](https://github.com/yasumorishima/mlb-data-pipeline) が毎週更新） |
-| 球場補正 | savant-extras で FanGraphs から動的取得（pf_5yr） |
+| 球場補正 | 学習時は savant-extras で取得（pf_5yr）。現在の HF `park_factors` は Baseball Savant から |
 | モデル管理 | W&B Model Registry（production タグ自動昇格） |
-| ダッシュボード | GitHub Pages の静的サイト（`site/`）— Marcel / ML / Bayes 3列比較・バックテスト。Streamlit 版はローカル用 |
+| ダッシュボード | GitHub Pages の静的サイト（`site/`）— 2026年の答え合わせ・選手ごとの予測と実際・過去の年。Streamlit 版はローカル用 |
 | 通知 | Discord Webhook |
 
 ---
@@ -126,8 +139,8 @@ CV results (0.0281 / 0.521) and holdout results (0.0291 / 0.484) are consistent 
   `api/main.py` が参照する設計（API は未デプロイ。Streamlit は `predictions/*.csv` を直接読む）
 
 [公開サイト — GitHub Pages (master, .github/workflows/pages.yml)]
-  打者 wOBA / 投手 xFIP 予測ランキング + Marcel vs ML 散布図 + バックテスト
-  （site_build/build.py が predictions/ から事前計算。Streamlit 版 streamlit/app.py はローカル用）
+  2026年の答え合わせ + 選手ごとの予測と実際 + 過去の年
+  （site_build/build.py が predictions/ と evaluation/results/ から作る。Streamlit 版 streamlit/app.py はローカル用）
 [旧 Streamlit 開発 (develop)]  Spring Training 2026 実績 vs 予測（更新停止）
 ```
 
@@ -218,9 +231,8 @@ develop ─→  （公開なし。開発・検証用ブランチ）
 | `sc_pitcher_exitvelo` | Statcast | 被打球速度 |
 | `sc_pitcher_expected` | Statcast | 投手期待値 |
 | `sc_pitcher_arsenal` | Statcast | 球種別統計 |
-| `park_factors` | FanGraphs | 球場補正係数 |
+| `park_factors` | Baseball Savant | 球場補正係数 |
 | `oaa` / `oaa_team` / `catcher` | Statcast | 守備指標 |
-| `statcast_pitches` | Statcast | 全投球データ（2015-2025、~7.7M 行） |
 
 ---
 

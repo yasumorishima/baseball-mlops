@@ -1,148 +1,82 @@
-"""Build the data of the static site (GitHub Pages) from the same functions as the app.
+"""Build the data of the public site (GitHub Pages) from the committed files; nothing is written back.
 
     python -m site_build.build --out _site/data
 
-Writes ``site.json``: every view of ``streamlit/app.py`` precomputed — for each role
-and each sort option the top-50 table, the Bayes interval chart and the Marcel-vs-ML
-scatter; the beta coefficients; the backtest page; the about text. The browser only
-looks values up (``site/app.js``). Inputs are the committed files in ``predictions/``
-(read only; never written). Fails on anything it cannot show (no silent empty data).
+``site.json``: the published 2026 predictions with the 2026 result of every scored player
+(``evaluation/results/``, scored once by the rules in ``evaluation/PREREG_2026.md``), the scoring itself,
+and the yearly backtest. Stops on anything missing or on files that disagree with each other.
 """
-
 import argparse
 import hashlib
-import html
 import json
-import math
-import re
-import sys
 from pathlib import Path
 
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "streamlit"))
-
-import app_views as V  # noqa: E402
+ROLES = {"batter": ("woba", "wOBA_last"), "pitcher": ("xfip", "xFIP_last")}
 
 
-def _clean(v):
-    """JSON-safe scalar (numpy -> python; NaN -> None)."""
-    if hasattr(v, "item"):
-        v = v.item()
-    if isinstance(v, float) and math.isnan(v):
-        return None
-    return v
+def players(role: str, res: dict) -> tuple:
+    """(one record per player, names left out). `act` / `den` are None below the playing-time floor."""
+    s, last = ROLES[role]
+    pred = pd.read_csv(ROOT / "predictions" / f"{role}_predictions.csv")
+    ids = pd.read_csv(ROOT / "evaluation" / f"idmap_{role}.csv")
+    scored = pd.read_csv(ROOT / "evaluation" / "results" / f"scored_{role}.csv")
+    x = pred.merge(ids, on=["player", "Team"], how="left", validate="many_to_one")
+    out = sorted(set(x.loc[x["status"] != "ok", "player"]))
+    x = x[x["status"] == "ok"].merge(scored[["player_id", f"ensemble_{s}", "actual", "den"]], on="player_id", how="left",
+                                     validate="one_to_one", suffixes=("", "_scored"))
+    done = x["actual"].notna()
+    if done.sum() != len(scored) or len(scored) != res["counts"]["scored"] or x["player_id"].duplicated().any():
+        raise SystemExit(f"{role}: the scored table does not fit the predictions")
+    if not (x.loc[done, f"ensemble_{s}"] == x.loc[done, f"ensemble_{s}_scored"]).all():
+        raise SystemExit(f"{role}: the scored table holds other predictions")
+    mae = (x[f"ensemble_{s}"] - x["actual"]).abs().mean()
+    if abs(mae - res["sets"]["A"]["models"][f"ensemble_{s}"]["mae"]) > 1e-9:
+        raise SystemExit(f"{role}: the scored table gives another average error than the result file")
+    rows = [dict(id=int(r["player_id"]), n=r["player"], t=None if r["Team"] == "- - -" else r["Team"], age=int(r["Age"]) + 1,
+                 pred=r[f"ensemble_{s}"], mar=r[f"marcel_{s}"], last=r[last], lo=r["ci_lo80"], hi=r["ci_hi80"],
+                 act=None if pd.isna(r["actual"]) else round(float(r["actual"]), 4), den=None if pd.isna(r["den"]) else int(r["den"]))
+            for r in x.to_dict("records")]
+    return rows, out
 
 
-def table_json(df) -> dict:
-    return dict(columns=[str(c) for c in df.columns],
-                rows=[[_clean(v) for v in row] for row in df.itertuples(index=False)])
+def summary(role: str, r: dict) -> dict:
+    s, last = ROLES[role]
+    m = r["sets"]["A"]["models"]
+    return dict(counts=r["counts"], primary=r["primary"], interval80=r["sets"]["A"]["interval80"],
+                mae={"model": m[f"ensemble_{s}"]["mae"], "marcel": m[f"marcel_{s}"]["mae"], "last": m[last]["mae"], "mean": m["mean"]["mae"]},
+                gbm=m[f"pred_{s}"]["mae"], bias={"model": m[f"ensemble_{s}"]["bias"], "marcel": m[f"marcel_{s}"]["bias"]},
+                slices={k: dict(n=v["paired"]["n"], model=v["ensemble"]["mae"], marcel=v["marcel"]["mae"], ci95=v["paired"]["ci95"])
+                        for k, v in r["slices"].items()})
 
 
-def md_to_html(md: str) -> str:
-    """The small Markdown subset used by ``ABOUT_MD`` (### headings, paragraphs, pipe
-    tables, **bold**, `code`). Stops on any other construct, so the about page cannot
-    lose a line silently."""
-    def inline(t):
-        t = html.escape(t, quote=False)
-        t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
-        return re.sub(r"`(.+?)`", r"<code>\1</code>", t)
-
-    out, para, rows = [], [], []
-
-    def flush():
-        if para:
-            out.append("<p>" + " ".join(inline(x) for x in para) + "</p>")
-            para.clear()
-        if rows:
-            head, body = rows[0], rows[2:]
-            if not re.fullmatch(r"\|(\s*-+\s*\|)+", rows[1].replace(" ", "")):
-                raise ValueError(f"table without a separator row: {rows[1]!r}")
-            cells = lambda r: [c.strip() for c in r.strip().strip("|").split("|")]  # noqa: E731
-            out.append("<table class='md'><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in cells(head))
-                       + "</tr></thead><tbody>" + "".join(
-                           "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in cells(r)) + "</tr>" for r in body)
-                       + "</tbody></table>")
-            rows.clear()
-
-    for raw in md.strip("\n").splitlines():
-        line = raw.strip()
-        if not line:
-            flush()
-        elif line.startswith("### "):
-            flush()
-            out.append(f"<h3>{inline(line[4:])}</h3>")
-        elif line.startswith("|"):
-            if para:
-                flush()
-            rows.append(line)
-        elif line[0] in "#-*>0123456789" and not line.startswith("**"):
-            raise ValueError(f"unsupported Markdown line: {line!r}")
-        else:
-            if rows:
-                flush()
-            para.append(line)
-    flush()
-    return "\n".join(out)
+def past(role: str) -> list:
+    s = json.loads((ROOT / "predictions/backtest/backtest_summary.json").read_text())[role]
+    return [dict(year=r["year"], n=r["n_players"], ml=r["ml_mae"], marcel=r["marcel_mae"]) for r in [*s["cv_yearly"], s["holdout"]]]
 
 
 def build() -> dict:
-    coef = V.load_bayes_coef()
-    if not coef:
-        raise SystemExit("predictions/bayes_coef.json missing or unreadable")
-    kinds = {}
-    for kind, k in V.KINDS.items():
-        df = V.load_predictions(kind)
-        if df.empty:
-            raise SystemExit(f"no prediction file for {kind}")
-        opts = V.sort_options(df, kind)
-        views = {}
-        for label, col in opts:
-            show = V.top50(df, kind, col)
-            views[col] = dict(table=table_json(V.display_table(show, kind)),
-                              ci={c: [_clean(v) for v in s] for c, s in V.ci_rows(show, kind).items()},
-                              scatter={c: ([_clean(v) for v in s] if isinstance(s, list) else _clean(s))
-                                       for c, s in V.scatter_data(show, kind).items()})
-        kinds[kind] = dict(header=k["header"], metric=k["metric"], ci_title=k["ci_title"],
-                           has_bayes=f"bayes_{k['stat']}" in df.columns,
-                           sort_options=[dict(label=lb, col=c) for lb, c in opts], views=views,
-                           coef=[[n, _clean(v)] for n, v in V.coef_items(coef, kind)],
-                           n_players=int(len(df)), pred_year=sorted({int(x) for x in df["pred_year"]}),
-                           season_last=sorted({int(x) for x in df["season_last"]}))
-
-    summary = V.load_backtest_summary()
-    if summary is None:
-        raise SystemExit("predictions/backtest/backtest_summary.json missing")
-    backtest = {}
-    for kind in V.KINDS:
-        v = V.backtest_view(summary, kind)
-        out = table_json(V.outliers_table(kind)) if V.outliers_table(kind) is not None else None
-        backtest[kind] = dict(wins_all=v["wins_all"], total_years=v["total_years"], win_years=v["win_years"],
-                              chart={c: [_clean(x) for x in v["yearly"][c]] for c in ("year", "marcel_mae", "ml_mae")},
-                              table=table_json(v["table"]), era=v["era"], holdout=v["holdout"], outliers=out)
-
-    for kind, p in V.SPRING_PATHS.items():
-        if p.exists():  # the site has no spring table; do not hide data that exists
-            raise SystemExit(f"{p} exists: port the spring-training table to the site first")
-
-    inputs = sorted(p for p in (ROOT / "predictions").rglob("*") if p.is_file())
-    return dict(
-        kinds=kinds, backtest=backtest, spring_none=V.SPRING_NONE,
-        about_html=md_to_html(V.ABOUT_MD),
-        inputs={str(p.relative_to(ROOT)): hashlib.md5(p.read_bytes()).hexdigest() for p in inputs},
-    )
+    res = json.loads((ROOT / "evaluation/results/results_2026.json").read_text())
+    out = dict(year=res["outcome_season"], res={}, players={}, left_out={}, past={})
+    for role in ROLES:
+        out["players"][role], out["left_out"][role] = players(role, res[role])
+        out["res"][role], out["past"][role] = summary(role, res[role]), past(role)
+    files = [*(ROOT / "predictions").rglob("*.csv"), *(ROOT / "evaluation/results").iterdir()]
+    out["inputs"] = {str(p.relative_to(ROOT)): hashlib.md5(p.read_bytes()).hexdigest() for p in sorted(files)}
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    args = ap.parse_args()
-    out = Path(args.out)
+    out = Path(ap.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)
     data = build()
     text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     (out / "site.json").write_text(text, encoding="utf-8")
-    print(f"site.json {len(text):,} bytes; "
-          + ", ".join(f"{k}: {len(v['views'])} sort options" for k, v in data["kinds"].items()))
+    print(f"site.json {len(text):,} bytes; " + ", ".join(f"{k}: {len(v)} players" for k, v in data["players"].items()))
 
 
 if __name__ == "__main__":

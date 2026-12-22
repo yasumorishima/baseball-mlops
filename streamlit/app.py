@@ -37,12 +37,12 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 API_URL = os.environ.get("API_URL", "http://localhost:8002")
-# データの読み込みと表の計算は app_views.py（静的サイト site_build/ と共通）。
+# データの読み込みと表の計算は app_views.py。
 # predictions/ を優先、なければ data/projections/
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
-from app_views import (  # noqa: E402  (same folder; shared with site_build/)
+from app_views import (  # noqa: E402  (same folder)
     ABOUT_MD, KINDS, SPRING_NONE, SPRING_PATHS, backtest_view, ci_rows, coef_items, display_table,
     load_backtest_summary, load_bayes_coef, outliers_table, scatter_data,
     sort_options, top50,

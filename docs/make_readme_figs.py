@@ -1,10 +1,12 @@
-"""README figure: yearly prediction error, ML vs Marcel.
+"""README figures: the 2026 result, the yearly prediction error (ML vs Marcel) and the site tour.
 
 Reads only committed files: predictions/backtest/backtest_summary.json
 (CV years 2020-2024 + 2025 strict holdout). No number is typed by hand.
-Run from the repo root:  python docs/make_readme_figs.py
+(2026: evaluation/results/results_2026.json.)
+Run from the repo root:  python docs/make_readme_figs.py [--site-gif <dir with the shots of docs/site_gif.js>]
 """
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -47,7 +49,37 @@ def panel(ax, role, label, fmt):
     ax.tick_params(axis="y", labelsize=8)
 
 
+def result():
+    d = json.loads((ROOT / "evaluation/results/results_2026.json").read_text())
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3))
+    for ax, (role, s, last, name, fmt) in zip(axes, (("batter", "woba", "wOBA_last", "打者 wOBA", "{:.4f}"), ("pitcher", "xfip", "xFIP_last", "投手 xFIP", "{:.3f}"))):
+        m, p = d[role]["sets"]["A"]["models"], d[role]["primary"]
+        assert p["reading"] == "better"      # the title below says so
+        v = [m[c]["mae"] for c in (last, "mean", f"marcel_{s}", f"ensemble_{s}")]
+        ax.barh(["前の年と同じ", "全員を平均と見る", "Marcel 法", "この予測"], v, color=[MARCEL] * 3 + [ML], height=0.6)
+        for i, x in enumerate(v):
+            ax.text(x + max(v) * 0.01, i, fmt.format(x), va="center", fontsize=9)
+        ax.set_xlim(0, max(v) * 1.15)
+        ax.set_title(f"{name}（{p['n']}人）", fontsize=11, loc="left")
+        ax.set_xticks([])
+        ax.spines[["top", "right", "bottom"]].set_visible(False)
+    fig.suptitle("2026年の答え合わせ：開幕前の予測は Marcel 法より外れが小さかった（短いほど当たり）", fontsize=12, x=0.02, ha="left")
+    fig.tight_layout()
+    fig.savefig(OUT / "result_2026.png", dpi=130)
+
+
+def site_gif(shots):
+    from PIL import Image
+    im = [Image.open(p).convert("RGB") for p in sorted(Path(shots).glob("f*.png"))]
+    assert len(im) >= 4
+    im = [i.quantize(colors=256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE) for i in im]
+    im[0].save(OUT / "site_tour.gif", save_all=True, append_images=im[1:], duration=[3500] * (len(im) - 1) + [5000], loop=0, optimize=True)
+
+
 def main():
+    if "--site-gif" in sys.argv:
+        return site_gif(sys.argv[sys.argv.index("--site-gif") + 1])
+    result()
     OUT.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(2, 1, figsize=(7.2, 7.4))
     panel(axes[0], "batter", "打者の翌年 wOBA（打撃の総合力）", "{:.4f}")

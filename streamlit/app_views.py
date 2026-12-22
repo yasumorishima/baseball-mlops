@@ -1,8 +1,7 @@
 """Data behind every view of the dashboard, as plain pandas (no Streamlit).
 
-Used by two front ends, so both show the same numbers:
+Used by the local app only; the public site has its own build (`site_build/build.py`) since 2026-12-22:
 - ``streamlit/app.py`` (local use; the Streamlit Cloud deployment is retired),
-- ``site_build/build.py`` -> the static GitHub Pages site (``site/``).
 
 Reads only the committed files in ``predictions/`` (the frozen 2026 prediction
 record and the backtest outputs); nothing here writes to them.
@@ -35,7 +34,10 @@ def load_predictions(kind: str) -> pd.DataFrame:
     for d in [PRED_DIR, PROJ_DIR]:
         path = d / fname
         if path.exists():
-            return pd.read_csv(path)
+            df = pd.read_csv(path)
+            # players who share a name: their inputs may be mixed and the file repeats rows (evaluation/PREREG_2026.md)
+            ids = pd.read_csv(BASE / "evaluation" / f"idmap_{kind}.csv")
+            return df[~df["player"].isin(ids.loc[ids["status"] != "ok", "player"])].reset_index(drop=True)
     return pd.DataFrame()
 
 

@@ -1,12 +1,8 @@
 name: Pages
 
-# The public site (GitHub Pages): site/ (HTML/JS) + data/site.json, built by
-# site_build/build.py from the committed files in predictions/ with the same
-# functions as the Streamlit app (streamlit/app_views.py). The data is static
-# (the 2026 predictions are frozen), so there is no schedule: a push that changes
-# the site, the build, the app's shared module or predictions/ rebuilds it.
-# tests/test_site_data.py runs the app with AppTest and compares every view with
-# site.json; the deploy waits for it.
+# The public site (GitHub Pages): site/ (HTML/JS) + data/site.json, built by site_build/build.py
+# from the saved predictions (predictions/) and the scored results (evaluation/results/).
+# The data is static, so there is no schedule: a push that changes any input rebuilds it.
 # Two jobs for the upload and the deploy on purpose: deploy-pages looks the artifact up by
 # listing the run's artifacts, and in the same job as the upload that list can still be empty
 # (mlb-bat-tracking-dashboard run 47908349950, 2026-12-07: "Found 0 artifact(s)" 0.7 s after
@@ -20,6 +16,7 @@ on:
       - "site_build/**"
       - "streamlit/**"
       - "predictions/**"
+      - "evaluation/**"
       - "tests/**"
       - ".github/workflows/pages.yml"
   pull_request:
@@ -28,6 +25,7 @@ on:
       - "site_build/**"
       - "streamlit/**"
       - "predictions/**"
+      - "evaluation/**"
       - "tests/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -48,7 +46,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r site_build/requirements.txt
-      - name: Site data = the app's views
+      - name: Site data, the page's conclusions, the scoring and the local app
         env:
           API_URL: http://127.0.0.1:9   # the app's optional model-info call fails fast
         run: python -m pytest -q tests
