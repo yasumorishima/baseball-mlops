@@ -1,0 +1,11 @@
+54ee969fee8aced178694b81202ddf4b  evaluation/PREREG_2026.md
+57f7e4c562a194573b068f800177a556  evaluation/idmap_batter.csv
+c26e431131584010eb4f203e3bbcdcd9  evaluation/idmap_pitcher.csv
+baf5c7d35d279223135e74b2e74ec596  evaluation/inputs/setB/batter_predictions.csv
+c3636ec8ae03146b1507ea4b9fc899ae  evaluation/inputs/setB/pitcher_predictions.csv
+36e72915b2b50844cf8063e336544fcb  evaluation/prepare_2026.py
+d232acff63b64cad38214ac0c31097c0  evaluation/score_2026.py
+3407298c4c4ee294f67984826af6a00c  hf/statsapi_batting.parquet
+78abb8037581bff29f88dd8f1da8ce7b  hf/statsapi_pitching.parquet
+013c9ffa10ef321eee310fd781924676  predictions/batter_predictions.csv
+a5c9445207e8a5338ba497573b593b91  predictions/pitcher_predictions.csv
