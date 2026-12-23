@@ -8,18 +8,23 @@ const lam = (color, o) => new T.MeshLambertMaterial({ color, ...o }), flat = (co
 const ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 export const tools = { clamp, ease, lam, flat, rnd };
 function canvas(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
+const sky = (a, b, c0, m) => canvas(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(m, b); g.addColorStop(1, c0); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+// the ballpark follows the page: night game on the dark page, day game on the light one
+const day = () => document.documentElement.dataset.theme === "light";
 let R = null, now = null;
+function light() { const d = day(), { s, sun, up, tint } = R; s.background = d ? R.noon : R.dusk; s.fog.color.set(d ? "#8fc4a0" : "#1b3a34"); up.intensity = d ? 2.6 : 2; sun.intensity = d ? 2.6 : 2; tint.forEach(([m, a, b, x, y]) => { m.color.set(d ? b : a); if (x) m.map = d ? x : y; }); if (now && now.redraw) now.redraw(); }
+addEventListener("themechange", () => { if (R) light(); });
 function world() {
   if (R) return R;
   const r = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }), s = new T.Scene(); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  s.background = canvas(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0a1022"); g.addColorStop(0.55, "#1a2c55"); g.addColorStop(1, "#101a33"); c.fillStyle = g; c.fillRect(0, 0, w, h); }); s.fog = new T.Fog("#1b3a34", 70, 200);
-  s.add(new T.HemisphereLight("#e8efff", "#58634c", 2)); const a = new T.DirectionalLight("#fff3d8", 2); a.position.set(-18, 40, 34); s.add(a); const b = new T.DirectionalLight("#8fb4ff", 1); b.position.set(24, 20, -30); s.add(b);
+  s.fog = new T.Fog("#1b3a34", 70, 200);
+  const up = new T.HemisphereLight("#e8efff", "#58634c", 2); s.add(up); const a = new T.DirectionalLight("#fff3d8", 2); a.position.set(-18, 40, 34); s.add(a); const b = new T.DirectionalLight("#8fb4ff", 1); b.position.set(24, 20, -30); s.add(b);
   const grass = canvas(512, 512, (c, w, h) => { c.fillStyle = "#2f7a3b"; c.fillRect(0, 0, w, h); c.fillStyle = "#2a6f36"; c.fillRect(0, 0, w / 2, h); for (let i = 0; i < 9000; i++) { c.fillStyle = i % 2 ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.05)"; c.fillRect(rnd() * w, rnd() * h, 1, 2); } }); grass.wrapS = grass.wrapT = T.RepeatWrapping; grass.repeat.set(16, 16);
   const f = new T.Mesh(new T.CircleGeometry(130, 48), lam("#fff", { map: grass })); f.rotation.x = -Math.PI / 2; f.position.y = -0.03; s.add(f);
-  const crowd = canvas(1024, 256, (c, w, h) => { c.fillStyle = "#141c30"; c.fillRect(0, 0, w, h); const k = ["#e9e4da", "#c9d3e6", "#d4574c", "#3f6fc4", "#f0c14b", "#8d99b3", "#5b6780"]; for (let y = 6; y < h; y += 13) for (let x = 3; x < w; x += 8) { if (rnd() < 0.15 || x % 256 < 12) continue; c.fillStyle = "#b98f70"; c.fillRect(x + 2, y - 1, 3, 3); c.fillStyle = k[Math.floor(rnd() * k.length)]; c.fillRect(x, y + 2, 7, 7); } }); crowd.wrapS = T.RepeatWrapping; crowd.repeat.set(9, 1);
-  const ring = (r0, r1, z0, z1, m) => { const q = new T.Mesh(new T.CylinderGeometry(r1, r0, z1 - z0, 72, 1, true), m); q.position.y = (z0 + z1) / 2; s.add(q); }, B = { side: T.BackSide, fog: false };
-  ring(118, 118, 0, 9, flat("#17406b", B)); ring(118.1, 118.6, 9, 9.7, flat("#ffd23f", B)); ring(119, 152, 9.6, 40, flat("#666f86", { ...B, map: crowd })); ring(152, 152, 40, 45, flat("#1f3157", B)); ring(152, 185, 45, 72, flat("#454e65", { ...B, map: crowd }));
-  return (R = { r, s, cam: new T.PerspectiveCamera(32, 1.6, 0.3, 420), el: r.domElement });
+  const stands = base => { const x = canvas(1024, 256, (c, w, h) => { c.fillStyle = base; c.fillRect(0, 0, w, h); const k = ["#e9e4da", "#c9d3e6", "#d4574c", "#3f6fc4", "#f0c14b", "#8d99b3", "#5b6780"]; for (let y = 6; y < h; y += 13) for (let x = 3; x < w; x += 8) { if (rnd() < 0.15 || x % 256 < 12) continue; c.fillStyle = "#b98f70"; c.fillRect(x + 2, y - 1, 3, 3); c.fillStyle = k[Math.floor(rnd() * k.length)]; c.fillRect(x, y + 2, 7, 7); } }); x.wrapS = T.RepeatWrapping; x.repeat.set(9, 1); return x; }, crowd = stands("#141c30"), noonCrowd = stands("#8b97ad");
+  const tint = [], ring = (r0, r1, z0, z1, m, d) => { if (d) tint.push([m, `#${m.color.getHexString()}`, d, m.map && noonCrowd, m.map]); const q = new T.Mesh(new T.CylinderGeometry(r1, r0, z1 - z0, 72, 1, true), m); q.position.y = (z0 + z1) / 2; s.add(q); }, B = { side: T.BackSide, fog: false };
+  ring(118, 118, 0, 9, flat("#17406b", B), "#1f5f9e"); ring(118.1, 118.6, 9, 9.7, flat("#ffd23f", B)); ring(119, 152, 9.6, 40, flat("#666f86", { ...B, map: crowd }), "#e6e9f0"); ring(152, 152, 40, 45, flat("#1f3157", B), "#5b7fb0"); ring(152, 185, 45, 72, flat("#454e65", { ...B, map: crowd }), "#c9d0dd");
+  R = { r, s, up, sun: a, tint, dusk: sky("#0a1022", "#1a2c55", "#101a33", 0.55), noon: sky("#3585d6", "#79b6ec", "#bfdff5", 0.55), cam: new T.PerspectiveCamera(32, 1.6, 0.3, 420), el: r.domElement }; light(); return R;
 }
 export function close() { if (now) { now.over = true; now = null; } }
 export function open(host, o) {
