@@ -17,6 +17,7 @@ MLB Statcast のトラッキングデータ（打球速度・バレル率・xwOB
 - **2026年の答え合わせ**: 開幕前に保存した予測は、打者も投手も Marcel 法より外れが小さくなりました（打者 377人で .0270 対 .0285、投手 320人で 0.449 対 0.483）。採点の決まりは成績を読む前に[凍結](evaluation/PREREG_2026.md)し、採点は1回だけ行いました（[すべての結果](evaluation/RESULTS_2026.md)）。
 - 差は小さく（打者 5%、投手 7%）、300打席以上の打者では差がありませんでした。1年分だけの結果です。
 - **過去の年**: 機械学習（LightGBM）だけの検証では、2020〜2025年のうち打者は6年すべて、投手は6年中5年で Marcel 法より外れが小さくなりました（2025年は調整に一度も使っていない年）。
+- **舞台は本物の球場**: 選手を選ぶと、予想したときの球団の本拠地と、まわりの街に変わります。フェンスの距離は Baseball Savant、建物の場所は © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（[ODbL](https://opendatacommons.org/licenses/odbl/)）、客席・色・屋根は実物に似せて描いた絵です。
 - **見られるもの**: [公開サイト](https://yasumorishima.github.io/baseball-mlops/)で、選手ごとの予測と実際の成績、80%の幅を見られます。
 
 ![公開サイトの画面（答え合わせ、選手、過去の年）](docs/images/site_tour.gif)

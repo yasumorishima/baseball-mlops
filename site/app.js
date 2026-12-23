@@ -52,14 +52,16 @@ async function balls(h, role, id) {
   const tell = i => { info.innerHTML = i == null ? "" : `<b>${esc(pn(ps[i]))}</b> <strong class="${say(ps[i])[0]}">${esc(x.b3.word[say(ps[i])[1]])}</strong><br>${esc(x.b3.place(ps.length, L.place(role, ps, ps[i], "act").rank))} ${link(pHref(role, ps[i]), x.b3.go)}`; };
   const cut = h.querySelector("#b3c"); h.querySelector("#quick").append(...QUICK[role].map(find).filter(i => i != null).map(i => { const b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = pn(ps[i]); b.onclick = () => pick(i); return b; }));
   const input = h.querySelector("#bq"), hits = h.querySelector("#bh"); let P = null;
-  const pick = i => { tell(i); hits.replaceChildren(); input.value = ""; if (P) P.choose(i); history.replaceState(null, "", `#result/${role}?p=${ps[i].id}`); };
+  let ground = null; // the home of the chosen player's club; a player without one club leaves it as it is
+  const visit = async i => { const v = i == null ? null : Parks.home(ps[i].t, D.year), f = v && await Parks.get(v, D.year, false); if (f && (!P || P.picked() === i)) { ground = f; if (P) P.parks.forEach((_, k) => P.park(k, f)); } };
+  const pick = i => { tell(i); hits.replaceChildren(); input.value = ""; if (P) { P.choose(i); visit(i); } history.replaceState(null, "", `#result/${role}?p=${ps[i].id}`); };
   tell(first);
   input.oninput = () => { const k = L.fold(input.value); hits.replaceChildren(...(k ? ps.map((p, i) => [p, i]).filter(([p]) => L.fold(p.n).includes(k) || L.fold(PLAYER_JA[p.n] || "").includes(k)).slice(0, 6) : []).map(([p, i]) => { const b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = pn(p); b.onclick = () => pick(i); return b; })); if (k && !hits.children.length) hits.textContent = x.none; };
   input.onkeydown = e => { if (e.key === "Enter" && hits.querySelector("button")) hits.querySelector("button").click(); };
   try {
-    const m = await import("./board.js"); if (!h.isConnected) return;
+    const [m] = await Promise.all([import("./board.js"), visit(first)]); if (!h.isConnected) return;
     const show = () => { cut.textContent = CMP ? x.b3.one : x.b3.two; cut.setAttribute("aria-pressed", CMP); h.querySelector("#b3n").hidden = !CMP; const all = [{ name: `${esc(x.cmp.model)}<small>${esc(x.b3.sum(num(role, r.mae.model, d)))}</small>`, off: ps.map(p => s * (p.act - p.pred)) }, { name: `${esc(x.cmp.marcel)}<small>${esc(x.b3.sum(num(role, r.mae.marcel, d)))}</small>`, off: ps.map(p => s * (p.act - p.mar)) }]; if (!CMP) { all.pop(); }
-      P = m.board(host, all, { near: NEAR, say: x.b3.say, bin: BIN[role], deep: role === "batter" ? 4 : 3, axis: x.b3.axis.map(esc), text: x.b3.ui, sel: P ? P.picked() : first, who: (b, i) => pn(ps[i]), onPick: pick }); };
+      P = m.board(host, all, { parks: all.map(() => ground), near: NEAR, say: x.b3.say, bin: BIN[role], deep: role === "batter" ? 4 : 3, axis: x.b3.axis.map(esc), text: x.b3.ui, sel: P ? P.picked() : first, who: (b, i) => pn(ps[i]), onPick: pick }); };
     show(); cut.hidden = false; cut.onclick = () => { CMP = !CMP; show(); host.scrollIntoView({ block: "center" }); };
   } catch (e) { host.innerHTML = `<p class="alert">${esc(x.b3.no3d)}</p>`; }
 }

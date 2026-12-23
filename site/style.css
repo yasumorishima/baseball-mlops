@@ -68,3 +68,6 @@ details { background: var(--surface); border-radius: 12px; margin-top: 10px; pad
 
 :root[data-theme="light"] input[type=range] { accent-color: #1c62b8; }
 @media (max-width: 480px) { .brand b { font-size: .95rem; } .lang button { padding: 4px 7px; } #theme { min-width: 36px; padding: 2px 6px; } }
+/* name of the ballpark on the picture */
+.pk3 { position: absolute; left: 0; top: 0; background: #0a101dd0; color: #fff; border-radius: 9px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; pointer-events: none; z-index: 2; } .pk3[hidden] { display: none; }
+@media (max-width: 700px) { .pk3 { font-size: .72rem; padding: 2px 8px; } }

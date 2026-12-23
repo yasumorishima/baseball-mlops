@@ -11,7 +11,7 @@ export function board(host, sets, o) {
   const slot = all.map(set => { const by = new Map(), at = []; order.forEach(p => { const k = set[p].k, i = by.get(k) || 0; by.set(k, i + 1); at[p] = [k * G, 0.18 + R + Math.floor(i / DEEP) * G, ((i % DEEP) - (DEEP - 1) / 2) * G]; }); return at; });
   let sel = o.sel;
   const P = open(host, {
-    dur, text: o.text, names: sets.length > 1 ? sets.map(s => s.name) : [], across: slim ? 1 : sets.length, aspect: sets.length > 1 ? (slim ? 0.62 : 2.1) : slim ? 1.02 : 2.1, say: t => (t < dur - 0.05 ? o.say : ""), cam: { look: [0, top * 0.5 + (slim ? 0.1 : 0.4), 0], a: 0, up: 0.16, wide, tall: top + 2.4, sway: 0.12 },
+    dur, text: o.text, parks: o.parks, names: sets.length > 1 ? sets.map(s => s.name) : [], across: slim ? 1 : sets.length, aspect: sets.length > 1 ? (slim ? 0.62 : 2.1) : slim ? 1.02 : 2.1, say: t => (t < dur - 0.05 ? o.say : ""), cam: { look: [0, top * 0.5 + (slim ? 0.1 : 0.4), 0], a: 0, up: 0.16, wide, tall: top + 2.4, sway: 0.12 },
     build(T, { lam, flat, clamp }) {
       const m4 = new T.Matrix4(), geo = new T.SphereGeometry(R, 14, 10), meshes = [], tags = [], C = { mid: new T.Color("#ffc857"), up: new T.Color("#4fa3f0"), dn: new T.Color("#e07a4a"), sel: new T.Color("#ffffff") };
       const rows = sets.map((s, b) => {
