@@ -40,14 +40,37 @@ function scatter(role) {
     <text x="${S - 10}" y="${S - 8}" text-anchor="end">${esc(`${x.sc_x}（${x.sc_good}）`.replace(/（(.*)）/, ja() ? "（$1）" : " ($1)"))}</text><text x="12" y="${(S - M) / 2}" transform="rotate(-90 12 ${(S - M) / 2})" text-anchor="middle">${esc(x.sc_y)}</text></svg>`;
 }
 
+// ---------- the balls in 3D ----------
+const BIN = { batter: 0.01, pitcher: 0.15 };
+/* One ball per scored player; without WebGL the charts below say the same. */
+async function balls(h, role, id) {
+  const x = X(), host = h.querySelector(".stage3"), info = h.querySelector("#who"), ps = D.players[role].filter(p => p.act != null), r = D.res[role], d = DIG[role] + 1, s = role === "batter" ? 1 : -1;
+  const find = i => { const k = ps.findIndex(p => String(p.id) === String(i)); return k < 0 ? null : k; }, first = find(id) ?? find(role === "batter" ? 660271 : 808967);
+  const tell = i => { info.innerHTML = i == null ? "" : `${link(pHref(role, ps[i]), pn(ps[i]))}${ja() ? "：" : ": "}${esc(x.b3.tell(num(role, ps[i].pred), num(role, ps[i].act), num(role, ps[i].mar)))}`; };
+  const input = h.querySelector("#bq"), hits = h.querySelector("#bh"); let P = null;
+  const pick = i => { tell(i); hits.replaceChildren(); input.value = ""; if (P) P.choose(i); history.replaceState(null, "", `#result/${role}?p=${ps[i].id}`); };
+  tell(first);
+  input.oninput = () => { const k = L.fold(input.value); hits.replaceChildren(...(k ? ps.map((p, i) => [p, i]).filter(([p]) => L.fold(p.n).includes(k) || L.fold(PLAYER_JA[p.n] || "").includes(k)).slice(0, 6) : []).map(([p, i]) => { const b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = pn(p); b.onclick = () => pick(i); return b; })); if (k && !hits.children.length) hits.textContent = x.none; };
+  input.onkeydown = e => { if (e.key === "Enter" && hits.querySelector("button")) hits.querySelector("button").click(); };
+  try {
+    const m = await import("./board.js"); if (!h.isConnected) return;
+    P = m.board(host, [{ name: `${esc(x.cmp.model)}<small>${esc(x.b3.sum(num(role, r.mae.model, d)))}</small>`, off: ps.map(p => s * (p.act - p.pred)) }, { name: `${esc(x.cmp.marcel)}<small>${esc(x.b3.sum(num(role, r.mae.marcel, d)))}</small>`, off: ps.map(p => s * (p.act - p.mar)) }],
+      { bin: BIN[role], deep: role === "batter" ? 4 : 3, axis: x.b3.axis.map(esc), text: x.b3.ui, sel: first, who: (b, i) => pn(ps[i]), onPick: pick });
+  } catch (e) { host.innerHTML = `<p class="alert">${esc(x.b3.no3d)}</p>`; }
+}
+
 // ---------- the check ----------
-function pageResult(h) {
+function pageResult(h, arg, q) {
+  const role0 = L.ROLES.includes(arg) ? arg : "batter";
   const x = X();
   const card = role => { const r = D.res[role], p = r.primary, d = DIG[role] + 1, f = v => num(role, v, d), s = v => sg(role, v, d);
     return `<div class="card ans"><h2>${esc(`${x.role[role]}${ja() ? "（" : " ("}${x.stat[role]}${ja() ? "）" : ")"}`)}</h2><p class="big">${esc(x.c[p.reading])}</p><p>${esc(x.c_t(f(r.mae.model), f(r.mae.marcel), p.n))}${sp()}${esc(x.c_pct[p.reading](Math.abs(Math.round(100 * p.diff / r.mae.marcel))))}</p><p class="ink2 small">${esc(x.c_ci(s(p.diff), s(p.ci975[0]), s(p.ci975[1])))}${sp()}${esc(x.c_minus)}</p></div>`; };
   const iv = r => D.res[r].interval80;
   const list = (role, key) => `<div class="card"><h3>${esc(`${x.role[role]}：${x[key]}`.replace("：", ja() ? "：" : ": "))}</h3><ul class="lst">${L.sorted(role, D.players[role], key).slice(0, 5).map(p => `<li>${link(pHref(role, p), pn(p))}<span>${num(role, p.pred)} → <b>${num(role, p.act)}</b></span></li>`).join("")}</ul><p class="small">${link(`#players/${role}?sort=${key}`, x.big_all)}</p></div>`;
-  h.innerHTML = `<h1>${esc(x.r_h(D.year))}</h1><p class="lead">${esc(x.r_lead(D.year))}</p>
+  h.innerHTML = `<h1>${esc(x.r_h(D.year))}</h1><p class="lead">${esc(x.b3.lead[role0](D.res[role0].primary.n))}</p>
+    <div class="seg" id="b3r">${L.ROLES.map(r => `<a href="#result/${r}" class="${r === role0 ? "on" : ""}">${esc(x.role[r])}</a>`).join("")}</div>
+    <div class="stage3"></div><p class="small ink2">${esc(x.b3.note(num(role0, BIN[role0], role0 === "batter" ? 3 : 2)))}</p>
+    <div class="find3"><p id="who"></p><label>${esc(x.b3.find)} <input type="search" id="bq" placeholder="${esc(x.q_ph[role0])}" autocomplete="off"></label><span id="bh" class="acts"></span></div>
     <div class="three">${L.ROLES.map(card).join("")}<div class="card ans"><h2>${esc(x.rg_h)}</h2><p class="big">${esc(x.rg_big(...L.ROLES.map(r => pc(iv(r)))))}</p><p>${esc(x.rg_t)}${sp()}${L.ROLES.map(r => esc(x.rg[L.range(iv(r))](x.role[r]))).join(sp())}</p></div></div>
     <p class="ink2 small rule">${L.ROLES.map(r => esc(x.stat_is[r])).join("<br>")}</p>
     <section><h2>${esc(x.sc_h)}</h2><div class="two">${L.ROLES.map(r => `<div class="card"><h3>${esc(x.role[r])}</h3>${scatter(r)}</div>`).join("")}</div><p class="muted small">${esc(x.sc_n)}</p></section>
@@ -56,6 +79,7 @@ function pageResult(h) {
     <section><h2>${esc(x.sl_h)}</h2><div class="two">${L.ROLES.map(r => `<div class="card wide"><h3>${esc(x.role[r])}</h3><table class="t sl"><thead><tr>${x.sl_c.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${Object.keys(x.sl).map(k => { const s = D.res[r].slices[k]; return `<tr><td>${esc(x.sl[k][r])}</td><td>${s.n}</td><td>${num(r, s.model, DIG[r] + 1)}</td><td>${num(r, s.marcel, DIG[r] + 1)}</td><td>${esc(x.sl_r[L.reading(s.ci95)])}</td></tr>`; }).join("")}</tbody></table></div>`).join("")}</div><p class="muted small">${esc(x.sl_n)}</p></section>
     <section class="ink2 small"><p>${esc(x.out(L.ROLES.reduce((n, r) => n + D.res[r].counts.players_in_file, 0), L.ROLES.map(r => x.out_t(x.role[r], x.floor[r], D.res[r].counts.did_not_play, D.res[r].counts.below_floor)).join(sp())))}${sp()}${L.ROLES.map(r => esc(x.left(D.left_out[r]))).join(sp())}</p>
       <p>${esc(x.reg)} ${link(`${GH}/blob/master/evaluation/PREREG_2026.md`, x.reg_l)}　${link(`${GH}/blob/master/evaluation/RESULTS_2026.md`, x.res_l)}</p></section>`;
+  balls(h, role0, q.p);
 }
 
 // ---------- players ----------
@@ -67,7 +91,7 @@ function detail(role, p) {
   return `<div class="det"><p>${esc(!done ? x.d.none(x.floor[role]) : /[1-9]/.test(f(Math.abs(g))) ? (g > 0 ? x.d.up : x.d.down) : x.d.same)}${done ? `${sp()}${esc(L.inside(p) ? x.d.in : x.d.out)}${sp()}${esc(x.d.place(a.n, a.rank, b.rank))}` : ""}</p>
     ${axis([{ band: [p.lo, p.hi], marks }], role === "batter" ? 0.05 : 0.5, v => num(role, v, role === "batter" ? 3 : 1), role === "pitcher", "one")}
     <p class="key small">${done ? `<span><i class="k act"></i>${esc(x.key.act)}</span>` : ""}<span><i class="k med"></i>${esc(x.key.pred)}</span><span><i class="k mar"></i>${esc(x.key.mar)}</span><span><i class="k ls"></i>${esc(x.key.last)}</span><span><i class="k b80"></i>${esc(x.key.band)}</span></p>
-    <dl class="st">${cells.map(([k, v]) => `<div><dt>${esc(x.key[k])}</dt><dd>${f(v)}</dd>${k === "act" ? `<small>${esc(x.den[role](p.den))}</small>` : ""}</div>`).join("")}<div><dt>${esc(x.key.band)}</dt><dd>${role === "batter" ? `${f(p.lo)}–${f(p.hi)}` : `${f(p.hi)}–${f(p.lo)}`}</dd></div></dl><p class="muted small">${esc(x.right)}${sp()}${esc(x.d.age(p.age))}</p></div>`;
+    <dl class="st">${cells.map(([k, v]) => `<div><dt>${esc(x.key[k])}</dt><dd>${f(v)}</dd>${k === "act" ? `<small>${esc(x.den[role](p.den))}</small>` : ""}</div>`).join("")}<div><dt>${esc(x.key.band)}</dt><dd>${role === "batter" ? `${f(p.lo)}–${f(p.hi)}` : `${f(p.hi)}–${f(p.lo)}`}</dd></div></dl><p class="muted small">${esc(x.right)}${sp()}${esc(x.d.age(p.age))}</p>${done ? `<p>${link(`#result/${role}?p=${p.id}`, x.b3.see, "b")}</p>` : ""}</div>`;
 }
 function pagePlayers(h, arg, q) {
   const x = X(), role = L.ROLES.includes(arg) ? arg : "batter", all = D.players[role];
@@ -126,8 +150,9 @@ function parse() {
   const [page, arg] = path.split("/");
   return { page: Object.hasOwn(PAGES, page) ? page : "result", arg: dec(arg || ""), q };
 }
+let last = "";
 function render() {
-  const x = X(), { page, arg, q } = parse();
+  const x = X(), { page, arg, q } = parse(); last = page;
   document.documentElement.lang = LANG; document.title = x.title; $("#title").textContent = x.title;
   document.querySelectorAll(".lang button").forEach(b => { b.classList.toggle("on", b.dataset.lang === LANG); b.setAttribute("aria-pressed", b.dataset.lang === LANG); });
   $("#nav").innerHTML = Object.keys(PAGES).map(p => `<a href="#${p}"${p === page ? ' class="on" aria-current="page"' : ""}>${esc(x.nav[p])}</a>`).join("");
@@ -138,7 +163,7 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
   LANG = b.dataset.lang; try { localStorage.setItem("mlops_lang", LANG); } catch (e) { /* storage blocked */ }
   if (D) render(); else load();
 }));
-window.addEventListener("hashchange", () => { if (D) { window.scrollTo(0, 0); render(); } });
+window.addEventListener("hashchange", () => { if (D) { if (!(parse().page === "result" && last === "result")) window.scrollTo(0, 0); render(); } });
 async function load() {
   try {
     const r = await fetch("data/site.json"); if (!r.ok) throw new Error(`HTTP ${r.status}`);

@@ -21,7 +21,7 @@ MLB Statcast のトラッキングデータ（打球速度・バレル率・xwOB
 
 ![公開サイトの画面（答え合わせ、選手、過去の年）](docs/images/site_tour.gif)
 
-*公開サイトの画面です。最初の画面に答え合わせの結論が出て、選手を選ぶと予測と実際を並べて見られます。作り直すときは `node docs/site_gif.js <フォルダ>` のあと `python docs/make_readme_figs.py --site-gif <フォルダ>`。*
+*公開サイトの画面です。最初の画面では選手1人が玉1個になって落ちてきます。まん中に落ちるほど予測どおりで、左がこの予測、右が Marcel 法です（同じ選手を並べています）。玉を押すか名前で探すと、その選手がわかります。すぐ下に答え合わせの結論があり、選手を選ぶと予測と実際を並べて見られます。作り直すときは `node docs/site_gif.js <フォルダ>` のあと `python docs/make_readme_figs.py --site-gif <フォルダ>`。*
 
 ![2026年の外れ：この予測、Marcel法、平均、前の年と同じ](docs/images/result_2026.png)
 
