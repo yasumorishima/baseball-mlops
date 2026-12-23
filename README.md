@@ -5,7 +5,7 @@
 MLB Statcast のトラッキングデータ（打球速度・バレル率・xwOBA 等）を使い、
 次の年の選手成績を予測し、シーズン後に Marcel 法と比べて答え合わせをする。
 
-> **現状**: 週次自動再学習・BigQuery・BQML・Cloud Run は 2026-04-19 に退役しました（PR #9）。公開ダッシュボードは GitHub Pages の静的サイト（https://yasumorishima.github.io/baseball-mlops/、2026-12-04 から）で、`predictions/` の CSV（2026 年向けの予測）と、その採点結果（`evaluation/results/`）を表示します。W&B Model Registry からモデルを読む `api/main.py` は現在どこにもデプロイしていません。
+> **現状**: 週次自動再学習・BigQuery・BQML・Cloud Run は 2026-04-19 に退役しました（PR #9）。公開ダッシュボードは GitHub Pages の静的サイト（https://yasumorishima.github.io/baseball-mlops/、2026-12-04 から）で、`predictions/` の CSV（2026 年向けの予測）と、その採点結果（`evaluation/results/`）を表示します。W&B Model Registry からモデルを読む `api/main.py` は現在どこにもデプロイしていません。 右上のボタンでライト／ダークを切り替えられます。
 > 移行の経緯・退役した構成・過去の検討事項は [docs/history.md](docs/history.md) に移しました。
 
 ## ひと目でわかる
