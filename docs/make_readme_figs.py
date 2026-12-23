@@ -73,7 +73,8 @@ def site_gif(folder):
     from PIL import Image
     files = sorted(Path(folder).glob("f*_*.png"))
     ims = [Image.open(f).convert("RGB") for f in files]
-    ims = [im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS).quantize(colors=112, dither=Image.Dither.NONE) for im in ims]
+    ims = [im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS) for im in ims]
+    ims = [im.quantize(colors=256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE) if int(f.stem.split("_")[1]) > 1000 else im.quantize(colors=112, dither=Image.Dither.NONE) for f, im in zip(files, ims)]
     out = OUT / "site_tour.gif"
     ims[0].save(out, save_all=True, append_images=ims[1:], duration=[int(f.stem.split("_")[1]) for f in files], loop=0, optimize=True)
     print("wrote", out, out.stat().st_size)
