@@ -68,12 +68,16 @@ def result():
     fig.savefig(OUT / "result_2026.png", dpi=130)
 
 
-def site_gif(shots):
+def site_gif(folder):
+    """Join the shots taken by docs/site_gif.js; the file name ends with how long a shot stays (ms)."""
     from PIL import Image
-    im = [Image.open(p).convert("RGB") for p in sorted(Path(shots).glob("f*.png"))]
-    assert len(im) >= 4
-    im = [i.quantize(colors=256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE) for i in im]
-    im[0].save(OUT / "site_tour.gif", save_all=True, append_images=im[1:], duration=[3500] * (len(im) - 1) + [5000], loop=0, optimize=True)
+    files = sorted(Path(folder).glob("f*_*.png"))
+    ims = [Image.open(f).convert("RGB") for f in files]
+    ims = [im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS) for im in ims]
+    ims = [im.quantize(colors=256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE) if int(f.stem.split("_")[1]) > 1000 else im.quantize(colors=112, dither=Image.Dither.NONE) for f, im in zip(files, ims)]
+    out = OUT / "site_tour.gif"
+    ims[0].save(out, save_all=True, append_images=ims[1:], duration=[int(f.stem.split("_")[1]) for f in files], loop=0, optimize=True)
+    print("wrote", out, out.stat().st_size)
 
 
 def main():

@@ -1,12 +1,10 @@
 name: CodeQL
 
+# Not run by itself: GitHub's default CodeQL setup is on for this repository (python, javascript-typescript, actions;
+# every push and PR) and GitHub refuses results from a second configuration ("CodeQL analyses from advanced
+# configurations cannot be processed when the default setup is enabled"). Use this file only if that setup is turned off.
 on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
-  schedule:
-    - cron: "30 1 * * 0"
+  workflow_dispatch:
 
 jobs:
   analyze:

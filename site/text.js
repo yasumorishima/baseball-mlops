@@ -6,13 +6,27 @@ const TEAMS = { ARI: ["ダイヤモンドバックス", "Diamondbacks"], ATH: ["
   MIN: ["ツインズ", "Twins"], NYM: ["メッツ", "Mets"], NYY: ["ヤンキース", "Yankees"], PHI: ["フィリーズ", "Phillies"], PIT: ["パイレーツ", "Pirates"], SDP: ["パドレス", "Padres"], SEA: ["マリナーズ", "Mariners"],
   SFG: ["ジャイアンツ", "Giants"], STL: ["カージナルス", "Cardinals"], TBR: ["レイズ", "Rays"], TEX: ["レンジャーズ", "Rangers"], TOR: ["ブルージェイズ", "Blue Jays"], WSN: ["ナショナルズ", "Nationals"] };
 const PLAYER_JA = { "Shohei Ohtani": "大谷翔平", "Seiya Suzuki": "鈴木誠也", "Masataka Yoshida": "吉田正尚", "Yoshinobu Yamamoto": "山本由伸", "Shota Imanaga": "今永昇太", "Yusei Kikuchi": "菊池雄星",
-  "Shinnosuke Ogasawara": "小笠原慎之介", "Kodai Senga": "千賀滉大", "Yu Darvish": "ダルビッシュ有", "Yuki Matsui": "松井裕樹", "Roki Sasaki": "佐々木朗希", "Tomoyuki Sugano": "菅野智之" };
+  "Shinnosuke Ogasawara": "小笠原慎之介", "Kodai Senga": "千賀滉大", "Yu Darvish": "ダルビッシュ有", "Yuki Matsui": "松井裕樹", "Roki Sasaki": "佐々木朗希", "Tomoyuki Sugano": "菅野智之",
+  "Nolan Arenado": "ノーラン・アレナド", "Teoscar Hernandez": "テオスカー・ヘルナンデス", "Jung Hoo Lee": "イ・ジョンフ", "Ha-seong Kim": "キム・ハソン", "Oneil Cruz": "オニール・クルーズ",
+  "Paul Goldschmidt": "ポール・ゴールドシュミット", "Luis Arraez": "ルイス・アラエス", "Trea Turner": "トレイ・ターナー", "Jose Altuve": "ホセ・アルトゥーベ", "Giancarlo Stanton": "ジャンカルロ・スタントン",
+  "Pete Crow-Armstrong": "ピート・クロウ＝アームストロング", "Bo Bichette": "ボー・ビシェット", "Elly De La Cruz": "エリー・デラクルーズ", "Mookie Betts": "ムーキー・ベッツ", "Will Smith": "ウィル・スミス",
+  "Cody Bellinger": "コディ・ベリンジャー", "Manny Machado": "マニー・マチャド", "Francisco Lindor": "フランシスコ・リンドーア", "Julio Rodriguez": "フリオ・ロドリゲス", "Alex Bregman": "アレックス・ブレグマン",
+  "Mike Trout": "マイク・トラウト", "Junior Caminero": "ジュニオール・カミネロ", "Bryce Harper": "ブライス・ハーパー", "Jose Ramirez": "ホセ・ラミレス", "Pete Alonso": "ピート・アロンソ",
+  "Christian Yelich": "クリスチャン・イエリッチ", "Ketel Marte": "ケテル・マルテ", "Fernando Tatis Jr.": "フェルナンド・タティスJr.", "Gunnar Henderson": "ガナー・ヘンダーソン", "Cal Raleigh": "カル・ローリー",
+  "Matt Olson": "マット・オルソン", "Kyle Schwarber": "カイル・シュワーバー", "Bobby Witt Jr.": "ボビー・ウィットJr.", "Kyle Tucker": "カイル・タッカー", "Freddie Freeman": "フレディ・フリーマン",
+  "Rafael Devers": "ラファエル・デバース", "Corbin Carroll": "コービン・キャロル", "Vladimir Guerrero Jr.": "ブラディミール・ゲレーロJr.", "Yordan Alvarez": "ヨルダン・アルバレス", "Corey Seager": "コーリー・シーガー",
+  "Ronald Acuna Jr.": "ロナルド・アクーニャJr.", "Aaron Judge": "アーロン・ジャッジ", "Juan Soto": "フアン・ソト", "Tarik Skubal": "タリク・スクバル", "Zack Wheeler": "ザック・ウィーラー",
+  "Paul Skenes": "ポール・スキーンズ", "Blake Snell": "ブレイク・スネル", "Tyler Glasnow": "タイラー・グラスノー", "Clayton Kershaw": "クレイトン・カーショウ", "Max Scherzer": "マックス・シャーザー",
+  "Justin Verlander": "ジャスティン・バーランダー" };
 const TXT = {
   ja: {
     title: "メジャーリーグの成績予測と答え合わせ", nav: { result: "答え合わせ", players: "選手", past: "過去の年", how: "しくみ" },
     role: { batter: "打者", pitcher: "投手" }, stat: { batter: "wOBA", pitcher: "xFIP" },
     stat_is: { batter: "wOBAは打撃の総合力です。平均は .320前後で、高いほど良い数字です。", pitcher: "xFIPは投球の内容を防御率と同じ目盛りで表した数字です。平均は 4.20前後で、低いほど良い数字です。" },
-    r_h: y => `${y}年の予測は当たったか`, r_lead: y => `${y}年の開幕前に保存した選手ごとの成績予測を、シーズンの最終成績と比べました。`,
+    r_h: y => `${y}年の予測は当たったか`, b3: {
+      lead: { batter: n => `${n}人の打者を、1人1個の玉にしました。まん中に集まるほど、予測が当たっています。`, pitcher: n => `${n}人の投手を、1人1個の玉にしました。まん中に集まるほど、予測が当たっています。` },
+      axis: ["← 予測より悪い", "予測どおり", "予測より良い →"], sum: v => `外れの平均 ${v}`, note: v => `玉の位置が、予測と実際の差です（1列が ${v} の幅）。1つめは開幕前に出したこの予測、2つめは過去3年の成績だけで計算する定番の方法で、同じ選手を並べています。玉を押すと、その選手がわかります。`,
+      tell: (a, b, c) => `予測 ${a} → 実際 ${b}（定番の方法は ${c}）`, find: "選手を探す", see: "この選手の玉を3Dで見る", ui: { play: "再生", pause: "止める", again: "もう一度見る", seek: "動かす" }, no3d: "この端末では3Dを表示できません。下の図で同じ内容を見られます。" },
     c: { better: "定番の方法より当たりました", worse: "定番の方法より外れました", indistinguishable: "定番の方法との差は、はっきりしません" },
     c_t: (a, b, n) => `${n}人の平均で ${a} の外れでした。過去3年の成績から計算する定番の方法（マーセル法）は ${b} の外れです。`,
     c_ci: (d, a, b) => `外れの差は ${d}。偶然によるぶれを入れると ${a} から ${b} の間です。`, c_minus: "マイナスなら、この予測のほうが当たっています。", c_pct: { better: n => `外れは ${n}%小さくなりました。`, worse: n => `外れは ${n}%大きくなりました。`, indistinguishable: () => "" },
@@ -44,7 +58,10 @@ const TXT = {
     title: "MLB forecasts, checked", nav: { result: "Check", players: "Players", past: "Past years", how: "Method" },
     role: { batter: "Batters", pitcher: "Pitchers" }, stat: { batter: "wOBA", pitcher: "xFIP" },
     stat_is: { batter: "wOBA measures all of a batter's hitting. About .320 is average; higher is better.", pitcher: "xFIP puts how a pitcher pitched on the ERA scale. About 4.20 is average; lower is better." },
-    r_h: y => `Did the ${y} forecast come true?`, r_lead: y => `Forecasts for each player, saved before Opening Day ${y}, against the final season numbers.`,
+    r_h: y => `Did the ${y} forecast come true?`, b3: {
+      lead: { batter: n => `Each of the ${n} batters is one ball. The closer to the middle, the better the forecast.`, pitcher: n => `Each of the ${n} pitchers is one ball. The closer to the middle, the better the forecast.` },
+      axis: ["← worse than forecast", "as forecast", "better →"], sum: v => `off by ${v} on average`, note: v => `A ball lies where the result ended against the forecast (one pile is ${v} wide). First board: this forecast, saved before Opening Day. Second: the standard method, from the last three seasons only. Same players on both. Select a ball to see who it is.`,
+      tell: (a, b, c) => `forecast ${a} → result ${b} (standard method ${c})`, find: "Find a player", see: "See this player's ball in 3D", ui: { play: "Play", pause: "Pause", again: "Watch again", seek: "Move" }, no3d: "This device cannot show 3D. The charts below say the same." },
     c: { better: "Closer than the standard method", worse: "Further off than the standard method", indistinguishable: "No clear difference from the standard method" },
     c_t: (a, b, n) => `Off by ${a} on average over ${n} players. The standard method, computed from the last three seasons (Marcel), was off by ${b}.`,
     c_ci: (d, a, b) => `The difference is ${d}; allowing for chance, between ${a} and ${b}.`, c_minus: "Below zero means this forecast was closer.", c_pct: { better: n => `The miss was ${n}% smaller.`, worse: n => `The miss was ${n}% larger.`, indistinguishable: () => "" },
