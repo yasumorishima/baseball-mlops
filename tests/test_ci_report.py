@@ -92,7 +92,7 @@ def test_what_the_job_results_mean():
     assert d(build="success", deploy="failure") == "fail"
     assert d(build="success", deploy="success") == "ok"
     assert d(plan="success", games="skipped", deploy="success") == "ok"
-    assert d(build="success", deploy="cancelled") == "none"
+    assert d(build="cancelled", deploy="skipped") == "cancelled"
     assert d(build="skipped", deploy="skipped") == "none"    # nothing ran: not a recovery
     assert C.decide({}) == "none"
 
@@ -195,3 +195,26 @@ def test_a_coloured_log_that_gh_refuses_is_fetched_with_the_flag(tmp_path, monke
     assert rc == 0 and "テストの失敗" in out and "ログを取得できませんでした" not in out
     logs = [c for c in calls if c[-1].endswith("/logs")]
     assert len(logs) == 2 and "--allow-escape-sequences" in logs[1]
+
+
+CANCELLED = json.dumps({"jobs": [{"id": 8, "name": "build", "conclusion": "cancelled",
+                                  "steps": [{"name": "Set up job", "conclusion": "success"},
+                                            {"name": "Open every page", "conclusion": "cancelled"}]}]})
+NEEDS = '{"build": {"result": "cancelled"}, "deploy": {"result": "skipped"}}'
+
+
+@pytest.mark.parametrize("notes,said", [                # wbc-scouting run 51242865123
+    ("print(json.dumps([{'message': 'The job has exceeded the maximum execution time of 20m0s'}]))", "時間切れ"),
+    ("print(json.dumps([{'message': 'The run was canceled by @someone.'}]))", None),
+    ("sys.stderr.write('HTTP 403'); sys.exit(1)", "原因を自動で判定できない失敗"),
+])
+def test_a_job_that_ran_out_of_time_is_reported_and_one_stopped_by_hand_is_not(tmp_path, monkeypatch, notes, said):
+    script = GH.replace(repr(JOBS), repr(CANCELLED)).replace(
+        "if url.endswith('/logs')", "if url.endswith('/check-runs/8/annotations'):\n    " + notes
+        + "\nelif url.endswith('/logs')")
+    rc, out, calls = _run(tmp_path, monkeypatch, script, "--needs", NEEDS)
+    assert rc == 0
+    if said:
+        assert "opened #3" in out and f"対応が必要（{said}）" in out and "Open every page" in out
+    else:
+        assert "stopped by hand" in out and not [c for c in calls if "-X" in c]

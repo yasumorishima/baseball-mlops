@@ -3,7 +3,7 @@
 
 Called by the last job of a workflow (``if: always()``) with the results of the
 jobs before it. On a failure it reads the failed jobs' logs, sorts the failure
-into one of four kinds and opens one issue per workflow whose title starts with
+into one of five kinds and opens one issue per workflow whose title starts with
 the verdict:
 
     放置でよい      a temporary failure on GitHub's side or a network error,
@@ -13,7 +13,9 @@ the verdict:
                     failure that came back while the issue was still open
 
 When a later run of the same workflow succeeds, the issue is closed with a
-comment. An unknown error is never read as temporary.
+comment. An unknown error is never read as temporary. A job stopped by its time
+limit counts as "cancelled" on GitHub, so it is told from a run stopped by hand
+through the job's annotations (the calling job needs ``checks: read``).
 
 Standard library + the ``gh`` CLI (present on GitHub-hosted runners). The same
 file is copied into each repository; do not edit one copy only.
@@ -70,10 +72,12 @@ NETWORK = re.compile(
 KIND_JA = {
     "github": "GitHub 側の一時的な失敗",
     "network": "通信の一時的な失敗",
+    "timeout": "時間切れ",
     "tests": "テストの失敗",
     "unknown": "原因を自動で判定できない失敗",
 }
-RANK = {"github": 0, "network": 1, "tests": 2, "unknown": 3}
+RANK = {"github": 0, "network": 1, "timeout": 2, "tests": 3, "unknown": 4}
+TIME_LIMIT = "exceeded the maximum execution time"
 _STAMP = re.compile(r"^﻿?\d{4}-\d\d-\d\dT[\d:.]+Z ")
 _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")       # dbt and others colour their output
 
@@ -111,6 +115,11 @@ def worst(kinds: list[str]) -> str:
 
 def verdict(kind: str, event: str, rerun_by: str, repeated: bool) -> tuple[str, str]:
     """(short verdict for the title, sentence for the body)."""
+    if kind == "timeout":
+        return "対応が必要", (
+            "🔴 **対応が必要です。** 制限時間を過ぎて途中で止まり、最後まで終わっていません。"
+            "どのステップに時間がかかったかを見てください。"
+        )
     if kind in ("tests", "unknown"):
         return "対応が必要", "🔴 **対応が必要です。** 一時的な失敗とは判定できませんでした。"
     if repeated:
@@ -158,7 +167,7 @@ def decide(needs: dict) -> str:
         return "fail"
     if results and all(r in ("success", "skipped") for r in results) and "success" in results:
         return "ok"
-    return "none"       # cancelled, or nothing ran
+    return "cancelled" if "cancelled" in results else "none"       # none: nothing ran
 
 
 # ---- GitHub (gh CLI) -------------------------------------------------------
@@ -185,6 +194,15 @@ def _gh_once(args, data):
 def failed_jobs(repo, run_id):
     jobs = gh(f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100&filter=latest")["jobs"]
     out = []
+    for j in [j for j in jobs if j.get("conclusion") == "cancelled"][:MAX_JOBS]:
+        step = next((s["name"] for s in j.get("steps", []) if s.get("conclusion") == "cancelled"), "")
+        try:
+            notes = [a["message"] for a in gh(f"repos/{repo}/check-runs/{j['id']}/annotations")]
+            limit, kind = [m for m in notes if TIME_LIMIT in m], "timeout"
+        except RuntimeError as e:       # cannot tell: say so rather than stay silent
+            limit, kind = [f"止まった理由を取得できませんでした: {e}"], "unknown"
+        if limit:
+            out.append({"name": j["name"], "step": step, "kind": kind, "errors": limit, "tail": []})
     for j in [j for j in jobs if j.get("conclusion") == "failure"][:MAX_JOBS]:
         step = next((s["name"] for s in j.get("steps", []) if s.get("conclusion") == "failure"), "")
         try:
@@ -231,6 +249,9 @@ def main(argv=None):
         print(f"ci_report: {'closed #%d' % existing['number'] if existing else 'no open issue'}")
         return 0
     jobs = failed_jobs(a.repo, a.run_id)
+    if mode == "cancelled" and not jobs:
+        print("ci_report: stopped by hand, nothing to report")
+        return 0
     title, body = build_issue(a.workflow, a.event, run_url, jobs, a.rerun_by, bool(existing))
     print(title, body, sep="\n")
     if a.dry_run:
