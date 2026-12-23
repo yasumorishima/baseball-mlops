@@ -28,7 +28,7 @@ Next-season prediction of MLB batter **wOBA** and pitcher **xFIP** from Statcast
 Current state (checked 2026-10-23):
 - **Retraining is retired.** `weekly_retrain.yml` / `gcp_deploy.yml` / BigQuery / BQML / Cloud Run were removed on 2026-04-19 (PR #9). The training scripts in `src/` remain but `src/fetch_statcast.py` pulls FanGraphs through pybaseball, and FanGraphs returns 403 to GitHub-hosted runners (measured 2026-09-23 in `mlb-data-pipeline`). `backtest.yml` therefore is expected to fail at its fetch step (not run since 2026-03). HF `fg_*` tables are frozen at seasons 2015–2025.
 - **API (`api/main.py`) is not deployed anywhere.** It is the only runtime piece that loads models from the W&B registry.
-- `spring_update.yml` is disabled (manually), `codeql.yml` is disabled for inactivity and its push/PR triggers name `main`, but the default branch is `master`.
+- `spring_update.yml` is disabled (manually), `codeql.yml` starts only by hand: GitHub's default CodeQL setup already checks python, javascript-typescript and actions on every push and PR, and GitHub refuses the results of a second configuration (seen 2026-12-23, after the branch names in this file had been corrected).
 - `develop` is 42 commits ahead / 19 behind `master` (pre-retirement BigQuery-era work); do not merge it.
 - The published accuracy table in README (2025 strict holdout: batter wOBA ML 0.0291 vs Marcel 0.0331; pitcher xFIP 0.4837 vs 0.5038) comes from `predictions/backtest/` (2026-03-06).
 
@@ -53,7 +53,7 @@ Rows: set A 551 batters / 475 pitchers; set B 791 batters / 475 pitchers. Rows a
 7. Public repo: no secrets, keys, IPs or personal data in commits. Do not commit raw downloaded data (HF parquet, statsapi dumps).
 
 ## Next tasks (in order)
-None open. (Scoring the 2026 predictions, the README corrections and the CodeQL branch names were done on 2026-12-22; the disabled CodeQL schedule can only be re-enabled by the owner in the web UI.)
+None open. (Scoring the 2026 predictions, the README corrections and the CodeQL branch names were done on 2026-12-22.)
 Retraining for 2027 is **not** a task: it needs the lag fix (Progress log 2026-12-22), a feature rebuild without FanGraphs (statsapi `sabermetrics` + Savant tables on HF) and the owner's go-ahead first.
 
 ## Data access (cloud network allowlist)
