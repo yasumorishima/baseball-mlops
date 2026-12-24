@@ -49,10 +49,10 @@ function whyHtml(role, p, plain) {
   const v = pool.map(q => q.pred).sort((a, b) => a - b), all = [...rows.filter(r => r.s).map(r => r.s[0]), v[Math.floor(v.length * 0.05)], v[Math.floor(v.length * 0.95)], avg], a = Math.min(...all), b = Math.max(...all), pad = (b - a) * 0.06;
   const at = n => (100 * (flip ? b + pad - n : n - a + pad) / (b - a + 2 * pad)).toFixed(2), size = n => Math.round(9 + 13 * Math.sqrt(n / big));
   const g = L.gain(role, { act: p.pred, pred: p.last }), step = BIN[role] * 0.8, toAvg = Math.abs(p.pred - avg) < Math.abs(p.last - avg), n = Math.round(10 * p.like[0] / W.k), side = flip ? p.last < avg : p.last > avg, few = p.h[2][1] < W[role].floor;
-  const why = Math.abs(g) < step ? z.same : toAvg ? (side ? z.down : z.up) : z.away;
+  const gap = Math.abs(p.last - avg) / BIN[role], size3 = gap < 2 ? 0 : gap < 5 ? 1 : 2, why = Math.abs(g) < step ? z.same : toAvg ? (side ? z.down : z.up)(size3) : z.away, against = Math.abs(g) < step ? n <= 2 || n >= 8 : g < 0 ? n <= 4 : n >= 6;
   return `<div class="why"><div class="wy" aria-hidden="true">${rows.map(r => `<div class="${r.c}"><span>${esc(r.t)}</span><i><u style="left:${at(avg)}%"></u>${r.s ? `<b style="left:${at(r.s[0])}%${r.c === "yr1" ? `;--s:${size(r.s[1])}px` : ""}"></b>` : ""}</i><small>${esc(!r.s ? z.no : [plain ? "" : num(role, r.s[0]), r.s[1] ? (plain && role === "batter" ? z.pa(r.s[1]) : X().den[role](r.s[1])) : ""].filter(Boolean).join("　"))}</small></div>`).join("")}<div class="end"><span></span><i><em>← ${esc(z.bad[role])}</em><em style="left:${at(avg)}%" class="av">${esc(z.avg)}</em><em>${esc(z.good[role])} →</em></i><small></small></div></div>
     <p>${esc(why)}${few ? `${sp()}${esc(z.few)}` : ""}</p>
-    <div class="ten"><p>${esc(z.like(W.k))}</p><i aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<b class="${i < n ? "lo" : ""}">${i < n ? "↓" : "↑"}</b>`).join("")}</i><p><strong>${esc(z.like_n(n))}</strong></p></div>${plain ? "" : `<p class="small ink2">${esc(z.how(W[role].floor, X().den[role](W[role].floor)))}</p>`}</div>`;
+    <div class="ten"><p>${esc(z.like(W.k))}</p><i aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<b class="${i < n ? "lo" : ""}">${i < n ? "↓" : "↑"}</b>`).join("")}</i><p><strong>${esc(z.like_n(n))}</strong></p></div>${against ? `<p>${esc(z.against)}</p>` : ""}${plain ? `<p class="small ink2">${esc(z.guide)}</p>` : `<p class="small ink2">${esc(z.how(W[role].floor, X().den[role](W[role].floor)))}</p>`}</div>`;
 }
 
 // ---------- the balls in 3D ----------
