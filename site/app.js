@@ -40,6 +40,21 @@ function scatter(role) {
     <text x="${S - 10}" y="${S - 8}" text-anchor="end">${esc(`${x.sc_x}（${x.sc_good}）`.replace(/（(.*)）/, ja() ? "（$1）" : " ($1)"))}</text><text x="12" y="${(S - M) / 2}" transform="rotate(-90 12 ${(S - M) / 2})" text-anchor="middle">${esc(x.sc_y)}</text></svg>`;
 }
 
+// ---------- why this forecast? ----------
+/* The seasons before it, the forecast and the season on one line: worse on the left, better on the right.
+ * plain: for the first page, without the numbers. The dots grow with the playing time. */
+function whyHtml(role, p, plain) {
+  const z = X().why, W = D.why, avg = W[role].avg, flip = role === "pitcher", big = Math.max(...p.h.map(s => (s ? s[1] : 0))), pool = D.players[role];
+  const rows = [...W.years.map((y, i) => ({ t: z.act(y), s: p.h[i], c: "yr1" })), { t: z.pred, s: [p.pred], c: "pr1" }, ...(p.act == null ? [] : [{ t: z.act(D.year), s: [p.act, p.den], c: "ac1" }])];
+  const v = pool.map(q => q.pred).sort((a, b) => a - b), all = [...rows.filter(r => r.s).map(r => r.s[0]), v[Math.floor(v.length * 0.05)], v[Math.floor(v.length * 0.95)], avg], a = Math.min(...all), b = Math.max(...all), pad = (b - a) * 0.06;
+  const at = n => (100 * (flip ? b + pad - n : n - a + pad) / (b - a + 2 * pad)).toFixed(2), size = n => Math.round(9 + 13 * Math.sqrt(n / big));
+  const g = L.gain(role, { act: p.pred, pred: p.last }), step = BIN[role] * 0.8, toAvg = Math.abs(p.pred - avg) < Math.abs(p.last - avg), n = Math.round(10 * p.like[0] / W.k), side = flip ? p.last < avg : p.last > avg, few = p.h[2][1] < W[role].floor;
+  const why = Math.abs(g) < step ? z.same : toAvg ? (side ? z.down : z.up) : z.away;
+  return `<div class="why"><div class="wy" aria-hidden="true">${rows.map(r => `<div class="${r.c}"><span>${esc(r.t)}</span><i><u style="left:${at(avg)}%"></u>${r.s ? `<b style="left:${at(r.s[0])}%${r.c === "yr1" ? `;--s:${size(r.s[1])}px` : ""}"></b>` : ""}</i><small>${esc(!r.s ? z.no : [plain ? "" : num(role, r.s[0]), r.s[1] ? (plain && role === "batter" ? z.pa(r.s[1]) : X().den[role](r.s[1])) : ""].filter(Boolean).join("　"))}</small></div>`).join("")}<div class="end"><span></span><i><em>← ${esc(z.bad[role])}</em><em style="left:${at(avg)}%" class="av">${esc(z.avg)}</em><em>${esc(z.good[role])} →</em></i><small></small></div></div>
+    <p>${esc(why)}${few ? `${sp()}${esc(z.few)}` : ""}</p>
+    <div class="ten"><p>${esc(z.like(W.k))}</p><i aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<b class="${i < n ? "lo" : ""}">${i < n ? "↓" : "↑"}</b>`).join("")}</i><p><strong>${esc(z.like_n(n))}</strong></p></div>${plain ? "" : `<p class="small ink2">${esc(z.how(W[role].floor, X().den[role](W[role].floor)))}</p>`}</div>`;
+}
+
 // ---------- the balls in 3D ----------
 const BIN = { batter: 0.01, pitcher: 0.15 }, NEAR = 1, FAR = 4; // width of a pile; piles from the middle that are "about as forecast" / "far"
 const QUICK = { batter: [660271, 592450, 673548, 807799, 665742], pitcher: [808967, 684007, 579328, 669373, 694973] }; let CMP = false;
@@ -51,12 +66,13 @@ async function balls(h, role, id) {
   const find = i => { const k = ps.findIndex(p => String(p.id) === String(i)); return k < 0 ? null : k; }, first = find(id) ?? find(role === "batter" ? 660271 : 808967);
   const say = p => { const k = pileOf(role, p), a = Math.abs(k); return [a <= NEAR ? "mid" : k > 0 ? "up" : "dn", a <= NEAR ? 0 : (k > 0 ? 1 : 3) + (a >= FAR ? 1 : 0)]; };
   const tell = i => { info.innerHTML = i == null ? "" : `<b>${esc(pn(ps[i]))}</b> <strong class="${say(ps[i])[0]}">${esc(x.b3.word[say(ps[i])[1]])}</strong><br>${esc(x.b3.place(ps.length, L.place(role, ps, ps[i], "act").rank))} ${link(pHref(role, ps[i]), x.b3.go)}`; };
+  const reason = i => { const w = h.querySelector("#why"); w.hidden = i == null; w.innerHTML = i == null ? "" : `<h2>${esc(x.why.h(pn(ps[i])))}</h2>${whyHtml(role, ps[i], true)}`; };
   const cut = h.querySelector("#b3c"); h.querySelector("#quick").append(...QUICK[role].map(find).filter(i => i != null).map(i => { const b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = pn(ps[i]); b.onclick = () => pick(i); return b; }));
   const input = h.querySelector("#bq"), hits = h.querySelector("#bh"); let P = null;
   let ground = null; // the home of the chosen player's club; a player without one club leaves it as it is
   const visit = async i => { const v = i == null ? null : Parks.home(ps[i].t, D.year), f = v && await Parks.get(v, D.year, false); if (f && (!P || P.picked() === i)) { ground = f; if (P) P.parks.forEach((_, k) => P.park(k, f)); } };
-  const pick = i => { tell(i); hits.replaceChildren(); input.value = ""; if (P) { P.choose(i); visit(i); } history.replaceState(null, "", `#result/${role}?p=${ps[i].id}`); };
-  tell(first);
+  const pick = i => { tell(i); reason(i); hits.replaceChildren(); input.value = ""; if (P) { P.choose(i); visit(i); } history.replaceState(null, "", `#result/${role}?p=${ps[i].id}`); };
+  tell(first); reason(first);
   input.oninput = () => { const k = L.fold(input.value); hits.replaceChildren(...(k ? ps.map((p, i) => [p, i]).filter(([p]) => L.fold(p.n).includes(k) || L.fold(PLAYER_JA[p.n] || "").includes(k)).slice(0, 6) : []).map(([p, i]) => { const b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = pn(p); b.onclick = () => pick(i); return b; })); if (k && !hits.children.length) hits.textContent = x.none; };
   input.onkeydown = e => { if (e.key === "Enter" && hits.querySelector("button")) hits.querySelector("button").click(); };
   try {
@@ -80,6 +96,7 @@ function pageResult(h, arg, q) {
     <div class="stage3"></div>
     <p class="tell" id="who" aria-live="polite"></p>
     <div class="find3"><span class="acts" id="quick"></span><label>${esc(x.b3.find)} <input type="search" id="bq" placeholder="${esc(x.q_ph[role0])}" autocomplete="off"></label><span id="bh" class="acts"></span></div>
+    <div class="card" id="why" aria-live="polite"></div>
     <h2>${esc(x.b3.sum_h(role0))}</h2>
     <div class="three cnt">${[["dn", k => k < -NEAR], ["mid", k => Math.abs(k) <= NEAR], ["up", k => k > NEAR]].map(([c, f], i) => `<div class="card ${c}"><h3>${esc(x.b3.cnt[i])}</h3><p class="big">${esc(x.b3.men(D.players[role0].filter(p => p.act != null && f(pileOf(role0, p))).length))}</p></div>`).join("")}</div>
     <section><h2>${esc(x.big_h)}</h2><div class="two">${["up", "down"].map(k => list(role0, k)).join("")}</div></section>
@@ -105,6 +122,7 @@ function detail(role, p) {
   return `<div class="det"><p>${esc(!done ? x.d.none(x.floor[role]) : /[1-9]/.test(f(Math.abs(g))) ? (g > 0 ? x.d.up : x.d.down) : x.d.same)}${done ? `${sp()}${esc(L.inside(p) ? x.d.in : x.d.out)}${sp()}${esc(x.d.place(a.n, a.rank, b.rank))}` : ""}</p>
     ${axis([{ band: [p.lo, p.hi], marks }], role === "batter" ? 0.05 : 0.5, v => num(role, v, role === "batter" ? 3 : 1), role === "pitcher", "one")}
     <p class="key small">${done ? `<span><i class="k act"></i>${esc(x.key.act)}</span>` : ""}<span><i class="k med"></i>${esc(x.key.pred)}</span><span><i class="k mar"></i>${esc(x.key.mar)}</span><span><i class="k ls"></i>${esc(x.key.last)}</span><span><i class="k b80"></i>${esc(x.key.band)}</span></p>
+    <h3 class="gap">${esc(x.why.h(pn(p)))}</h3>${whyHtml(role, p, false)}
     <dl class="st">${cells.map(([k, v]) => `<div><dt>${esc(x.key[k])}</dt><dd>${f(v)}</dd>${k === "act" ? `<small>${esc(x.den[role](p.den))}</small>` : ""}</div>`).join("")}<div><dt>${esc(x.key.band)}</dt><dd>${role === "batter" ? `${f(p.lo)}–${f(p.hi)}` : `${f(p.hi)}–${f(p.lo)}`}</dd></div></dl><p class="muted small">${esc(x.right)}${sp()}${esc(x.d.age(p.age))}</p>${done ? `<p>${link(`#result/${role}?p=${p.id}`, x.b3.see, "b")}</p>` : ""}</div>`;
 }
 function pagePlayers(h, arg, q) {
