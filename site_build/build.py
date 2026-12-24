@@ -63,6 +63,15 @@ def build() -> dict:
     for role in ROLES:
         out["players"][role], out["left_out"][role] = players(role, res[role])
         out["res"][role], out["past"][role] = summary(role, res[role]), past(role)
+    # Why this forecast: the seasons before it (site_build/history.py). The values must be the ones the forecast used.
+    h = json.loads((ROOT / "site_build/history.json").read_text())
+    out["why"] = {"years": h["years"], "k": h["k"], "source": h["source"], "revision": h["revision"]}
+    for role in ROLES:
+        out["why"][role] = {k: h[role][k] for k in ("floor", "pairs", "avg")}
+        if {str(p["id"]) for p in out["players"][role]} != set(h[role]["hist"]):
+            raise SystemExit(f"{role}: history.json is for other players")
+        for p in out["players"][role]:
+            p["h"], p["like"] = h[role]["hist"][str(p["id"])], h[role]["like"][str(p["id"])]
     files = [*(ROOT / "predictions").rglob("*.csv"), *(ROOT / "evaluation/results").iterdir()]
     out["inputs"] = {str(p.relative_to(ROOT)): hashlib.md5(p.read_bytes()).hexdigest() for p in sorted(files)}
     return out
