@@ -44,7 +44,8 @@ function scatter(role) {
 const BIN = { batter: 0.01, pitcher: 0.15 }, NEAR = 1, FAR = 4; // width of a pile; piles from the middle that are "about as forecast" / "far"
 const QUICK = { batter: [660271, 592450, 673548, 807799, 665742], pitcher: [808967, 684007, 579328, 669373, 694973] }; let CMP = false;
 const pileOf = (role, p) => Math.round((role === "batter" ? 1 : -1) * (p.act - p.pred) / BIN[role]);
-/* One ball per scored player; without WebGL the charts below say the same. */
+const pic = s => esc(s).replace(/^(.*?(?:。|\. ))(.+)$/, "$1<span class=\"only3\">$2</span>"); // after the first sentence the words are about the 3D picture
+/* One ball per scored player; without WebGL the charts below say the same: the fold that holds them is opened. */
 async function balls(h, role, id) {
   const x = X(), host = h.querySelector(".stage3"), info = h.querySelector("#who"), ps = D.players[role].filter(p => p.act != null), r = D.res[role], d = DIG[role] + 1, s = role === "batter" ? 1 : -1;
   const find = i => { const k = ps.findIndex(p => String(p.id) === String(i)); return k < 0 ? null : k; }, first = find(id) ?? find(role === "batter" ? 660271 : 808967);
@@ -63,7 +64,7 @@ async function balls(h, role, id) {
     const show = () => { cut.textContent = CMP ? x.b3.one : x.b3.two; cut.setAttribute("aria-pressed", CMP); h.querySelector("#b3n").hidden = !CMP; const all = [{ name: `${esc(x.cmp.model)}<small>${esc(x.b3.sum(num(role, r.mae.model, d)))}</small>`, off: ps.map(p => s * (p.act - p.pred)) }, { name: `${esc(x.cmp.marcel)}<small>${esc(x.b3.sum(num(role, r.mae.marcel, d)))}</small>`, off: ps.map(p => s * (p.act - p.mar)) }]; if (!CMP) { all.pop(); }
       P = m.board(host, all, { parks: all.map(() => ground), near: NEAR, say: x.b3.say, bin: BIN[role], deep: role === "batter" ? 4 : 3, axis: x.b3.axis.map(esc), text: x.b3.ui, sel: P ? P.picked() : first, who: (b, i) => pn(ps[i]), onPick: pick }); };
     show(); cut.hidden = false; cut.onclick = () => { CMP = !CMP; show(); host.scrollIntoView({ block: "center" }); };
-  } catch (e) { host.innerHTML = `<p class="alert">${esc(x.b3.no3d)}</p>`; }
+  } catch (e) { host.innerHTML = `<p class="alert">${esc(x.b3.no3d)}</p>`; const page = h; if (page) { page.classList.add("no3"); page.querySelectorAll("details.deep").forEach(d => { d.open = true; }); } }
 }
 
 // ---------- the check ----------
@@ -74,7 +75,7 @@ function pageResult(h, arg, q) {
     return `<div class="card ans"><h2>${esc(`${x.role[role]}${ja() ? "（" : " ("}${x.stat[role]}${ja() ? "）" : ")"}`)}</h2><p class="big">${esc(x.c[p.reading])}</p><p>${esc(x.c_t(f(r.mae.model), f(r.mae.marcel), p.n))}${sp()}${esc(x.c_pct[p.reading](Math.abs(Math.round(100 * p.diff / r.mae.marcel))))}</p><p class="ink2 small">${esc(x.c_ci(s(p.diff), s(p.ci975[0]), s(p.ci975[1])))}${sp()}${esc(x.c_minus)}</p></div>`; };
   const iv = r => D.res[r].interval80;
   const list = (role, key) => `<div class="card"><h3>${esc(`${x.role[role]}：${x[key]}`.replace("：", ja() ? "：" : ": "))}</h3><ul class="lst">${L.sorted(role, D.players[role], key).slice(0, 5).map(p => `<li>${link(pHref(role, p), pn(p))}<span>${esc(x.b3.nth(...["pred", "act"].map(k => L.place(role, D.players[role], p, k).rank)))}</span></li>`).join("")}</ul><p class="small">${link(`#players/${role}?sort=${key}`, x.big_all)}</p></div>`;
-  h.innerHTML = `<h1>${esc(x.r_h(D.year))}</h1><p class="lead">${esc(x.b3.lead[role0](D.res[role0].primary.n))}</p>
+  h.innerHTML = `<h1>${esc(x.r_h(D.year))}</h1><p class="lead">${pic(x.b3.lead[role0](D.res[role0].primary.n))}</p>
     <div class="seg" id="b3r">${L.ROLES.map(r => `<a href="#result/${r}" class="${r === role0 ? "on" : ""}">${esc(x.role[r])}</a>`).join("")}</div>
     <div class="stage3"></div>
     <p class="tell" id="who" aria-live="polite"></p>
