@@ -19,7 +19,7 @@ MLB Statcast のトラッキングデータ（打球速度・バレル率・xwOB
 - **過去の年**: 機械学習（LightGBM）だけの検証では、2020〜2025年のうち打者は6年すべて、投手は6年中5年で Marcel 法より外れが小さくなりました（2025年は調整に一度も使っていない年）。
 - **舞台は本物の球場**: 選手を選ぶと、予想したときの球団の本拠地と、まわりの街に変わります。フェンスの距離は Baseball Savant、建物の場所は © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（[ODbL](https://opendatacommons.org/licenses/odbl/)）、客席・色・屋根は実物に似せて描いた絵です。
 - **予測の理由も絵で**: 選手ごとに、2023〜2025年の成績・予測・実際を1本の線に並べ、成績がよく似ていた過去の50人が次の年にどうなったかを10個の玉で見せます。
-- **見られるもの**: [公開サイト](https://yasumorishima.github.io/baseball-mlops/)で、選手ごとの予測と実際の成績、80%の幅を見られます。
+- **見られるもの**: [公開サイト](https://yasumorishima.github.io/baseball-mlops/)で、選手ごとの予測と実際の成績、80%の幅を見られます。「選手」のページは、予測（輪）と実際（青い点）を1本の線の上に並べ、パソコンでは「点線に近いほど、予測どおり」の図も出ます。大きく違った選手には色が付きます。
 
 ![公開サイトの画面（答え合わせ、選手、過去の年）](docs/images/site_tour.gif)
 

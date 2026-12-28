@@ -3,7 +3,7 @@
  * Address: #result, #players/<batter|pitcher>?q=&team=&sort=&p=, #past, #how. */
 "use strict";
 const L = MLBLogic, GH = "https://github.com/yasumorishima/baseball-mlops";
-let D = null, LANG = "ja", SHOWN = 30;
+let D = null, LANG = "ja";
 try { if (localStorage.getItem("mlops_lang") === "en") LANG = "en"; } catch (e) { /* storage blocked */ }
 const X = () => TXT[LANG], $ = s => document.querySelector(s), ja = () => LANG === "ja", sp = () => (ja() ? "" : " ");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -119,38 +119,77 @@ function detail(role, p) {
   const x = X(), f = v => num(role, v), g = L.gain(role, p), rows = D.players[role], done = p.act != null, a = done && L.place(role, rows, p, "pred"), b = done && L.place(role, rows, p, "act");
   const marks = [["ls", p.last], ["mar", p.mar], ["med", p.pred], ...(done ? [["act", p.act]] : [])];
   const cells = [["act", p.act], ["pred", p.pred], ["mar", p.mar], ["last", p.last]].filter(c => c[1] != null);
-  return `<div class="det"><p>${esc(!done ? x.d.none(x.floor[role]) : /[1-9]/.test(f(Math.abs(g))) ? (g > 0 ? x.d.up : x.d.down) : x.d.same)}${done ? `${sp()}${esc(L.inside(p) ? x.d.in : x.d.out)}${sp()}${esc(x.d.place(a.n, a.rank, b.rank))}` : ""}</p>
+  return `<div class="det"><p>${esc(!done ? x.d.none(x.floor[role]) : !/[1-9]/.test(f(Math.abs(g))) ? x.d.same : Math.abs(pileOf(role, p)) <= NEAR ? x.d.near : g > 0 ? x.d.up : x.d.down)}${done ? `${sp()}${esc(L.inside(p) ? x.d.in : x.d.out)}${sp()}${esc(x.d.place(a.n, a.rank, b.rank))}` : ""}</p>
     ${axis([{ band: [p.lo, p.hi], marks }], role === "batter" ? 0.05 : 0.5, v => num(role, v, role === "batter" ? 3 : 1), role === "pitcher", "one")}
     <p class="key small">${done ? `<span><i class="k act"></i>${esc(x.key.act)}</span>` : ""}<span><i class="k med"></i>${esc(x.key.pred)}</span><span><i class="k mar"></i>${esc(x.key.mar)}</span><span><i class="k ls"></i>${esc(x.key.last)}</span><span><i class="k b80"></i>${esc(x.key.band)}</span></p>
     <h3 class="gap">${esc(x.why.h(pn(p)))}</h3>${whyHtml(role, p, false)}
     <dl class="st">${cells.map(([k, v]) => `<div><dt>${esc(x.key[k])}</dt><dd>${f(v)}</dd>${k === "act" ? `<small>${esc(x.den[role](p.den))}</small>` : ""}</div>`).join("")}<div><dt>${esc(x.key.band)}</dt><dd>${role === "batter" ? `${f(p.lo)}–${f(p.hi)}` : `${f(p.hi)}–${f(p.lo)}`}</dd></div></dl><p class="muted small">${esc(x.right)}${sp()}${esc(x.d.age(p.age))}</p>${done ? `<p>${link(`#result/${role}?p=${p.id}`, x.b3.see, "b")}</p>` : ""}</div>`;
 }
+/* The name on the chart: the family name ("ジャッジ", "Witt Jr."); names written without a dot stay whole. */
+const family = p => { const n = pn(p), k = n.split("・"); if (n !== p.n) return k[k.length - 1]; const w = n.split(" "); return w.slice(/^(Jr\.|II|III)$/.test(w[w.length - 1]) ? -2 : -1).join(" "); };
+const wide = (t, px) => Array.from(t).reduce((a, c) => a + (c > "\u2fff" ? 1 : 0.6) * px, 0); // about how wide a text is
+/* Forecast across, result up, good to the right and up for both roles; above the dotted line = better than forecast. */
+function plot(role, ps, gold) {
+  const f1 = n => n.toFixed(1), x = X(), W = 600, H = 560, X0 = 60, X1 = W - 30, Y0 = H - 50, Y1 = 30, bat = role === "batter", unit = bat ? 0.01 : 0.1;
+  const span = (v, least) => { const a = Math.min(...v), b = Math.max(...v), m = Math.max((b - a) * 0.12, (least - (b - a)) / 2, unit / 2); return [a - m, b + m]; };
+  const [ax, bx] = span(ps.map(p => p.pred), 4 * unit), [ay, by] = span(ps.flatMap(p => [p.pred, p.act]), 6 * unit), at = (n, a, b, p, q) => p + (bat ? n - a : b - n) / (b - a) * (q - p), px = n => at(n, ax, bx, X0, X1), py = n => at(n, ay, by, Y0, Y1);
+  const ticks = (a, b) => { const s = [1, 2, 4, 5, 10, 20, 50].map(k => k * unit).find(k => (b - a) / k <= 5), t = []; for (let k = Math.ceil(a / s); k * s <= b; k++) t.push(k * s); return t; }, lab = n => num(role, n, bat ? 3 : 1);
+  let g = ticks(ax, bx).map(t => `<line x1="${f1(px(t))}" x2="${f1(px(t))}" y1="${Y1}" y2="${Y0}"/><text x="${f1(px(t))}" y="${Y0 + 24}" text-anchor="middle">${lab(t)}</text>`).join("") + ticks(ay, by).map(t => `<line x1="${X0}" x2="${X1}" y1="${f1(py(t))}" y2="${f1(py(t))}"/><text x="${X0 - 8}" y="${f1(py(t) + 5)}" text-anchor="end">${lab(t)}</text>`).join("");
+  const l = [Math.max(ax, ay), Math.min(bx, by)]; g += `<line class="eq" x1="${f1(px(l[0]))}" y1="${f1(py(l[0]))}" x2="${f1(px(l[1]))}" y2="${f1(py(l[1]))}"/>`;
+  // each name goes where it touches the least: other dots, names already written, the two words in the corners, the edge
+  const dots = ps.map(p => ({ p, x: px(p.pred), y: py(p.act) })), up = { x: X0 + 8, y: Y1 + 6, w: wide(x.up, 14), h: 18 }, dn = { x: X1 - wide(x.down, 14) - 4, y: Y0 - 24, w: wide(x.down, 14), h: 18 }, taken = [up, dn];
+  const hit = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  const names = dots.map(d => { const t = family(d.p), w = wide(t, 15), c = [[12, -9], [-12 - w, -9], [-w / 2, -29], [-w / 2, 11], [10, -24], [10, 6], [-10 - w, -24], [-10 - w, 6]].map(([a, b], i) => { const r = { x: d.x + a, y: d.y + b, w, h: 18, k: a > 0 ? 0 : a < -w / 2 ? 2 : 1 };
+      return { r, s: i * 4 + taken.reduce((n, q) => n + 3 * hit(r, q), 0) + dots.reduce((n, q) => n + (q === d ? 0 : 3 * hit(r, { x: q.x - 13, y: q.y - 9, w: 26, h: 18 })), 0) + (r.x < X0 ? 9 * (X0 - r.x) : 0) + (r.x + w > W - 4 ? 99 * (r.x + w - W + 4) : 0) + (r.y < 0 ? 999 : 0) + (r.y + 18 > Y0 ? 999 : 0) }; }).sort((a, b) => a.s - b.s)[0].r; taken.push(c); return { ...d, t, c }; });
+  return `<svg class="pt" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(x.pt_h)}">${g}<text class="good" x="${up.x}" y="${up.y + 14}">${esc(x.up)}</text><text class="hot" x="${dn.x + dn.w}" y="${dn.y + 14}" text-anchor="end">${esc(x.down)}</text>
+    ${names.map(d => `<a href="${pHref(role, d.p)}" data-p="${d.p.id}"${gold.includes(d.p) ? ' class="me"' : ""}><title>${esc(`${pn(d.p)}  ${x.sc_x} ${num(role, d.p.pred)} / ${x.sc_y} ${num(role, d.p.act)}`)}</title><circle cx="${f1(d.x)}" cy="${f1(d.y)}" r="8"/><text x="${f1(d.c.x + d.c.k * d.c.w / 2)}" y="${f1(d.c.y + 14)}" text-anchor="${["start", "middle", "end"][d.c.k]}">${esc(d.t)}</text></a>`).join("")}
+    <text class="ax" x="${(X0 + X1) / 2}" y="${H - 4}" text-anchor="middle">${esc(x.pt_x)}</text><text class="ax" x="${X0 + 4}" y="20">${esc(x.pt_y)}</text></svg>`;
+}
+const HEAD = { batter: 660271, pitcher: 808967 }, ALSO = { batter: 673548, pitcher: 808967 }, FIRST = 10; // who the page speaks of first, who joins the best nine, lines before "everyone"
+const BIG = { batter: 0.025, pitcher: 0.4 }; // a difference this large has a colour (display only, not part of the scoring)
+const svg = (d, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function pagePlayers(h, arg, q) {
-  const x = X(), role = L.ROLES.includes(arg) ? arg : "batter", all = D.players[role];
-  const st = { q: q.q || "", team: TEAMS[q.team] ? q.team : "", sort: L.SORTS.includes(q.sort) ? q.sort : "pred", p: q.p || "" };
-  h.innerHTML = `<h1>${esc(x.p_h)}</h1><p class="lead">${esc(x.p_lead(D.year))}${sp()}${esc(x.stat_is[role])}</p>
-    <div class="seg" id="seg">${L.ROLES.map(r => `<a href="#players/${r}${st.team ? `?team=${st.team}` : ""}" class="${r === role ? "on" : ""}">${esc(x.role[r])}</a>`).join("")}</div>
-    <div class="flt"><label>${esc(x.q)}<input type="search" id="q" value="${esc(st.q)}" placeholder="${esc(x.q_ph[role])}" autocomplete="off"></label>
+  const x = X(), role = L.ROLES.includes(arg) ? arg : "batter", all = D.players[role], find = id => all.find(p => String(p.id) === String(id));
+  const st = { q: q.q || "", team: TEAMS[q.team] ? q.team : "", sort: L.SORTS.includes(q.sort) ? q.sort : "pred", p: q.p || "" }, avg = D.why[role].avg;
+  h.innerHTML = `<h1 id="ph"></h1><p class="lead" id="pl"></p>
+    <div class="pg"><section class="card pch" id="chart"></section><div class="p-list">
+    <div class="seg fill" id="seg">${L.ROLES.map(r => `<a href="#players/${r}${st.team ? `?team=${st.team}` : ""}" class="${r === role ? "on" : ""}">${esc(x.role[r])}</a>`).join("")}</div>
+    <label class="srch">${svg("M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4", 20)}<input type="search" id="q" value="${esc(st.q)}" aria-label="${esc(x.q)}" placeholder="${esc(`${x.q}${ja() ? "　" : ", "}${x.q_ph[role]}`)}" autocomplete="off"></label>
+    <details class="flt"${st.team || st.sort !== "pred" ? " open" : ""}><summary>${esc(x.flt)}${svg("M6 9l6 6 6-6", 20)}</summary><div>
       <label>${esc(x.team)}<select id="ft"><option value="">${esc(x.all)}</option>${Object.keys(TEAMS).map(t => `<option value="${t}"${t === st.team ? " selected" : ""}>${esc(tn(t))}</option>`).join("")}</select></label>
-      <label>${esc(x.sort)}<select id="fs">${L.SORTS.map(s => `<option value="${s}"${s === st.sort ? " selected" : ""}>${esc(x.sorts[s])}</option>`).join("")}</select></label></div>
-    <p class="muted small" id="pool"></p><div id="list"></div><p class="muted small">${esc(x.left(D.left_out[role]))}</p>`;
-  const list = $("#list");
+      <label>${esc(x.sort)}<select id="fs">${L.SORTS.map(s => `<option value="${s}"${s === st.sort ? " selected" : ""}>${esc(x.sorts[s])}</option>`).join("")}</select></label></div></details>
+    <p class="key"><span><i class="k med"></i>${esc(x.th.pred)}</span><span><i class="k act"></i>${esc(x.th.act)}</span><span>${esc(x.p_avg[role](num(role, avg)))}</span><span>${esc(x.right)}</span></p>
+    <p class="ink2 small">${esc(x.p_note(D.why.years[D.why.years.length - 1], num(role, BIG[role])))}</p>
+    <p class="muted small" id="pool"></p><div id="list"></div><p class="muted small">${esc(x.left(D.left_out[role]))}</p></div></div>`;
+  const list = $("#list"); let whole = false;
   const save = () => { const s = query({ q: st.q, team: st.team, sort: st.sort === "pred" ? "" : st.sort, p: st.p }); history.replaceState(null, "", `#players/${role}${s ? `?${s}` : ""}`); };
+  const words = p => { // the headline: one player, in words, then the two numbers
+    const k = p.act == null ? null : pileOf(role, p), w = k == null ? x.p_none : x.b3.word[Math.abs(k) <= NEAR ? 0 : (k > 0 ? 1 : 3) + (Math.abs(k) >= FAR ? 1 : 0)];
+    $("#ph").innerHTML = `<span>${esc(x.p_a(pn(p)))}</span>${sp()}<span>${esc(x.p_b(w))}</span>`;
+    $("#pl").textContent = [x.p_num(D.year, num(role, p.pred), p.act == null ? null : num(role, p.act)), p.act == null ? x.d.none(x.floor[role]) : "", x.p_stat[role]].filter(Boolean).join(sp()); };
+  /* one line per player; the scale fits the players that are shown, better on the right */
+  function line(p, no, on, me, at) {
+    const done = p.act != null, d = done ? +p.act.toFixed(DIG[role]) - p.pred : 0, c = done && +Math.abs(d).toFixed(DIG[role]) >= BIG[role] ? (L.gain(role, p) > 0 ? "good" : "hot") : "", a = at(p.pred), b = done && at(p.act), left = n => `left:${n.toFixed(2)}%`;
+    return `<div class="row${on ? " on" : ""}${me ? " me" : ""}"><button type="button" class="pl" data-p="${p.id}" aria-expanded="${on}"><span class="top"><span><span class="no">${no || ""}</span><b>${esc(pn(p))}</b><span class="sub"><span class="tm">${esc(tn(p.t))}</span><i>${esc(x.th.pred)} <span class="pr">${num(role, p.pred)}</span></i><i class="ls1">${esc(x.th.last)} ${num(role, p.last)}</i></span></span><span class="val">${esc(x.th.act)}<strong>${done ? num(role, p.act) : "–"}</strong> <span class="df ${c}">${done ? sg(role, d) : ""}</span></span></span><span class="dt" aria-hidden="true"><i class="av" style="${left(at(avg))}"></i>${done ? `<i class="ln ${c}" style="${left(Math.min(a, b))};width:${Math.abs(a - b).toFixed(2)}%"></i>` : ""}<i class="med" style="${left(a)}"></i>${done ? `<i class="act" style="${left(b)}"></i>` : ""}</span></button>${on ? detail(role, p) : ""}</div>`;
+  }
   function draw() {
     const k = L.fold(st.q), rows = L.sorted(role, all.filter(p => (!st.team || p.t === st.team) && (!k || L.fold(p.n).includes(k) || L.fold(PLAYER_JA[p.n] || "").includes(k))), st.sort);
-    const sel = st.p && all.find(p => String(p.id) === st.p);
-    if (sel) { const i = rows.indexOf(sel); if (i < 0) rows.unshift(sel); else if (i >= SHOWN) SHOWN = i + 1; }
-    const vis = rows.slice(0, SHOWN);
-    $("#pool").textContent = rows.length ? x.count(rows.length, vis.length) : "";
-    list.innerHTML = !rows.length ? `<p>${esc(x.none)}</p>` : `<div class="pl hd small muted"><span></span><span></span><span>${esc(x.th.pred)}</span><span>${esc(x.th.act)}</span><span>${esc(x.th.diff)}</span><span class="x3">${esc(x.th.last)}</span></div>${vis.map((p, i) => { const on = p === sel, g = L.gain(role, p); return `<div class="${on ? "row on" : "row"}"><button type="button" class="pl" data-p="${p.id}" aria-expanded="${on}"><span class="muted">${i + 1}</span><span><b>${esc(pn(p))}</b> <small class="muted">${esc(tn(p.t))}</small></span><span>${num(role, p.pred)}</span><strong>${p.act == null ? "–" : num(role, p.act)}</strong><span class="${g == null ? "muted" : g > 0 ? "good" : "hot"}">${g == null ? "–" : sg(role, +p.act.toFixed(DIG[role]) - p.pred)}</span><span class="x3">${num(role, p.last)}</span></button>${on ? detail(role, p) : ""}</div>`; }).join("")}${rows.length > vis.length ? `<p><button type="button" class="b" id="more">${esc(x.more)}</button></p>` : ""}`;
-    list.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => {
-      st.p = st.p === b.dataset.p ? "" : b.dataset.p; save(); draw();
-      const n = [...list.querySelectorAll("[data-p]")].find(e => e.dataset.p === b.dataset.p); if (n) { n.focus({ preventScroll: true }); if (n.getBoundingClientRect().top < 0) n.scrollIntoView(); }
-    }));
-    const m = $("#more"); if (m) m.addEventListener("click", () => { const i = SHOWN; SHOWN += 50; draw(); list.querySelectorAll("[data-p]")[i].focus(); });
+    const sel = st.p && find(st.p), me = sel || find(HEAD[role]), plain = !k && !st.team && st.sort === "pred", also = plain && find(ALSO[role]), no = new Map(rows.map((p, i) => [p, i + 1]));
+    let vis = whole ? rows.slice() : rows.slice(0, also ? FIRST - 1 : FIRST); const best = vis.length, join = !whole && also && !vis.includes(also);
+    if (join) vis.push(also); if (sel && !vis.includes(sel)) { if (no.has(sel)) { vis.push(sel); vis.sort((a, b) => no.get(a) - no.get(b)); } else vis.unshift(sel); }
+    words(me); $("#pool").textContent = rows.length ? x.count(rows.length, vis.length) : "";
+    const v = [...vis.flatMap(p => (p.act == null ? [p.pred] : [p.pred, p.act])), avg], lo = Math.min(...v), hi = Math.max(...v), at = n => (hi === lo ? 50 : 100 * (role === "batter" ? n - lo : hi - n) / (hi - lo));
+    list.innerHTML = !vis.length ? `<p>${esc(x.none)}</p>` : `<div class="card">${vis.map(p => line(p, no.get(p), p === sel, p === me, at)).join("")}</div>${rows.length > vis.length ? `<p><button type="button" class="b" id="more">${esc(x.see_all(rows.length))}</button></p>` : ""}`;
+    // the chart: the same players, the first lines of the list
+    const on = (whole ? vis.slice(0, FIRST) : vis).filter(p => p.act != null), chart = $("#chart"); if (sel && sel.act != null && !on.includes(sel)) on.push(sel); chart.hidden = !on.length;
+    chart.innerHTML = on.length ? `<h2>${esc(x.pt_h)}</h2><p>${esc(join && vis.length === best + 1 ? x.pt_best(best, pn(also)) : x.pt_n(on.length))}${on.length < vis.length && !whole ? `${sp()}${esc(x.pt_out)}` : ""}</p>${plot(role, on, [me, also])}` : "";
+    chart.querySelectorAll("a[data-p]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (st.p !== a.dataset.p) press(a.dataset.p, true); }));
+    list.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => press(b.dataset.p)));
+    const m = $("#more"); if (m) m.addEventListener("click", () => { whole = true; draw(); const b = list.querySelectorAll("[data-p]"); b[Math.min(best, b.length - 1)].focus(); });
   }
-  const again = () => { st.p = ""; SHOWN = 30; save(); draw(); };
-  SHOWN = 30; draw();
+  const press = (id, far) => { st.p = st.p === id ? "" : id; save(); draw(); const n = [...list.querySelectorAll("[data-p]")].find(e => e.dataset.p === id); if (n) { n.focus({ preventScroll: true }); if (far || n.getBoundingClientRect().top < 0) n.scrollIntoView({ block: far ? "center" : "start" }); } };
+  const again = () => { st.p = ""; whole = false; save(); draw(); };
+  draw();
   $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); again(); });
   $("#ft").addEventListener("change", e => { st.team = e.target.value; again(); document.querySelectorAll("#seg a").forEach((a, i) => { a.href = `#players/${L.ROLES[i]}${st.team ? `?team=${st.team}` : ""}`; }); });
   $("#fs").addEventListener("change", e => { st.sort = e.target.value; again(); });
@@ -161,7 +200,7 @@ function pagePlayers(h, arg, q) {
 function pagePast(h) {
   const x = X(), rows = r => [...D.past[r].map(y => ({ ...y, k: y.year === 2025 ? "hold" : "cv" })), { year: D.year, ml: D.res[r].gbm, marcel: D.res[r].mae.marcel, k: "real" }], [a, b] = L.ROLES.map(r => L.wins(rows(r)));
   h.innerHTML = `<h1>${esc(x.y_h)}</h1><p class="lead">${esc(x.y_lead(a, b, rows("batter").length))}</p>
-    <p class="key small"><span><i class="k act"></i>${esc(x.y_ml)}</span><span><i class="k mar"></i>${esc(x.y_mar)}</span></p>
+    <p class="key small"><span><i class="k c1"></i>${esc(x.y_ml)}</span><span><i class="k mar"></i>${esc(x.y_mar)}</span></p>
     <div class="two">${L.ROLES.map(r => `<div class="card yr"><h3>${esc(`${x.role[r]} ${x.stat[r]}`)}</h3>${axis(rows(r).reverse().map(y => ({ html: `<b>${y.year}</b><small>${esc(x.y_kind[y.k])}</small>`, marks: [["mar", y.marcel], ["c1", y.ml]], note: `<b>${num(r, y.ml, DIG[r] + 1)}</b> <small class="muted">${num(r, y.marcel, DIG[r] + 1)}</small>` })), r === "batter" ? 0.005 : 0.05, v => num(r, v, r === "batter" ? 3 : 2), false)}</div>`).join("")}</div>
     <p class="ink2 small rule">${esc(x.y_n)}</p><p class="ink2 small">${esc(x.y_t)}</p>`;
 }
@@ -185,7 +224,7 @@ function parse() {
 let last = "";
 function render() {
   const x = X(), { page, arg, q } = parse(); last = page;
-  document.documentElement.lang = LANG; document.title = x.title; $("#title").textContent = x.title;
+  document.documentElement.lang = LANG; document.title = x.title; $("#title").textContent = x.brand;
   document.querySelectorAll(".lang button").forEach(b => { b.classList.toggle("on", b.dataset.lang === LANG); b.setAttribute("aria-pressed", b.dataset.lang === LANG); });
   $("#nav").innerHTML = Object.keys(PAGES).map(p => `<a href="#${p}"${p === page ? ' class="on" aria-current="page"' : ""}>${esc(x.nav[p])}</a>`).join("");
   $("#footer").innerHTML = `<p>${esc(x.src)}</p><p>${link(GH, x.code)}</p>`;
@@ -194,6 +233,7 @@ function render() {
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
   LANG = b.dataset.lang; try { localStorage.setItem("mlops_lang", LANG); } catch (e) { /* storage blocked */ }
   if (D) render(); else load();
+  document.querySelector(".lang button:not(.on)").focus(); // the button that was pressed is gone
 }));
 window.addEventListener("hashchange", () => { if (D) { if (!(parse().page === "result" && last === "result")) window.scrollTo(0, 0); render(); } });
 async function load() {
