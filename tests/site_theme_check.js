@@ -52,5 +52,5 @@ const read = () => { // in the page: text whose contrast is too low
   if (name === 'mlb-win-probability' || name === 'wbc-scouting') { await p.goto(U + SITES[name].find(u => /#(review|game)\/\d/.test(u))); await p.reload(); }
   const noon = await sky(); await p.click('#theme'); const night = await sky(); ok(noon > night * 1.15, `day ${Math.round(noon)} night ${Math.round(night)}`);
   { const c = await b.newContext({ colorScheme: 'light' }); await c.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); }); if (arg === 'local') await c.route(LIVE + '**', r => { const f = path.join(site, new URL(r.request().url()).pathname.replace(`/${name}/`, '') || 'index.html'); return fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ path: f }) : r.continue(); }); const q = await c.newPage(); await q.goto(U); await q.waitForSelector('#theme'); await q.click('#theme'); ok(await theme(q) === 'dark', 'works when storage is blocked'); }
-  console.log(name, n, 'checks,', bad, 'bad'); await b.close();
+  console.log(name, n, 'checks,', bad, 'bad'); process.exitCode = bad ? 1 : 0; await b.close();
 })().catch(e => { console.log('STOP', e.message.slice(0, 500)); process.exit(1); });
