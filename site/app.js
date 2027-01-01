@@ -74,7 +74,7 @@ async function balls(h, role, id) {
   const pick = i => { tell(i); reason(i); hits.replaceChildren(); input.value = ""; if (P) { P.choose(i); visit(i); } history.replaceState(null, "", `#result/${role}?p=${ps[i].id}`); };
   tell(first); reason(first);
   input.oninput = () => { const k = L.fold(input.value); hits.replaceChildren(...(k ? ps.map((p, i) => [p, i]).filter(([p]) => L.fold(p.n).includes(k) || L.fold(PLAYER_JA[p.n] || "").includes(k)).slice(0, 6) : []).map(([p, i]) => { const b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = pn(p); b.onclick = () => pick(i); return b; })); if (k && !hits.children.length) hits.textContent = x.none; };
-  input.onkeydown = e => { if (e.key === "Enter" && hits.querySelector("button")) hits.querySelector("button").click(); };
+  input.onkeydown = e => { if (e.key === "Enter" && !e.isComposing && hits.querySelector("button")) hits.querySelector("button").click(); };
   try {
     const [m] = await Promise.all([import("./board.js"), visit(first)]); if (!h.isConnected) return;
     const show = () => { cut.textContent = CMP ? x.b3.one : x.b3.two; cut.setAttribute("aria-pressed", CMP); h.querySelector("#b3n").hidden = !CMP; const all = [{ name: `${esc(x.cmp.model)}<small>${esc(x.b3.sum(num(role, r.mae.model, d)))}</small>`, off: ps.map(p => s * (p.act - p.pred)) }, { name: `${esc(x.cmp.marcel)}<small>${esc(x.b3.sum(num(role, r.mae.marcel, d)))}</small>`, off: ps.map(p => s * (p.act - p.mar)) }]; if (!CMP) { all.pop(); }
@@ -150,7 +150,7 @@ const BIG = { batter: 0.025, pitcher: 0.4 }; // a difference this large has a co
 const svg = (d, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function pagePlayers(h, arg, q) {
   const x = X(), role = L.ROLES.includes(arg) ? arg : "batter", all = D.players[role], find = id => all.find(p => String(p.id) === String(id));
-  const st = { q: q.q || "", team: TEAMS[q.team] ? q.team : "", sort: L.SORTS.includes(q.sort) ? q.sort : "pred", p: q.p || "" }, avg = D.why[role].avg;
+  const st = { q: q.q || "", team: Object.hasOwn(TEAMS, q.team || "") ? q.team : "", sort: L.SORTS.includes(q.sort) ? q.sort : "pred", p: q.p || "" }, avg = D.why[role].avg;
   h.innerHTML = `<h1 id="ph"></h1><p class="lead" id="pl"></p>
     <div class="pg"><section class="card pch" id="chart"></section><div class="p-list">
     <div class="seg fill" id="seg">${L.ROLES.map(r => `<a href="#players/${r}${st.team ? `?team=${st.team}` : ""}" class="${r === role ? "on" : ""}">${esc(x.role[r])}</a>`).join("")}</div>
@@ -170,7 +170,7 @@ function pagePlayers(h, arg, q) {
   /* one line per player; the scale fits the players that are shown, better on the right */
   function line(p, no, on, me, at) {
     const done = p.act != null, d = done ? +p.act.toFixed(DIG[role]) - p.pred : 0, c = done && +Math.abs(d).toFixed(DIG[role]) >= BIG[role] ? (L.gain(role, p) > 0 ? "good" : "hot") : "", a = at(p.pred), b = done && at(p.act), left = n => `left:${n.toFixed(2)}%`;
-    return `<div class="row${on ? " on" : ""}${me ? " me" : ""}"><button type="button" class="pl" data-p="${p.id}" aria-expanded="${on}"><span class="top"><span><span class="no">${no || ""}</span><b>${esc(pn(p))}</b><span class="sub"><span class="tm">${esc(tn(p.t))}</span><i>${esc(x.th.pred)} <span class="pr">${num(role, p.pred)}</span></i><i class="ls1">${esc(x.th.last)} ${num(role, p.last)}</i></span></span><span class="val">${esc(x.th.act)}<strong>${done ? num(role, p.act) : "–"}</strong> <span class="df ${c}">${done ? sg(role, d) : ""}</span></span></span><span class="dt" aria-hidden="true"><i class="av" style="${left(at(avg))}"></i>${done ? `<i class="ln ${c}" style="${left(Math.min(a, b))};width:${Math.abs(a - b).toFixed(2)}%"></i>` : ""}<i class="med" style="${left(a)}"></i>${done ? `<i class="act" style="${left(b)}"></i>` : ""}</span></button>${on ? detail(role, p) : ""}</div>`;
+    return `<div class="row${on ? " on" : ""}${me ? " me" : ""}"><button type="button" class="pl" data-p="${p.id}" aria-expanded="${on}"><span class="top"><span><span class="no">${no || ""}</span><b>${esc(pn(p))}</b><span class="sub"><span class="tm">${esc(tn(p.t))}</span><wbr><i>${esc(x.th.pred)} <span class="pr">${num(role, p.pred)}</span></i><wbr><i class="ls1">${esc(x.th.last)} ${num(role, p.last)}</i></span></span><span class="val">${esc(x.th.act)}<strong>${done ? num(role, p.act) : "–"}</strong> <span class="df ${c}">${done ? sg(role, d) : ""}</span></span></span><span class="dt" aria-hidden="true"><i class="av" style="${left(at(avg))}"></i>${done ? `<i class="ln ${c}" style="${left(Math.min(a, b))};width:${Math.abs(a - b).toFixed(2)}%"></i>` : ""}<i class="med" style="${left(a)}"></i>${done ? `<i class="act" style="${left(b)}"></i>` : ""}</span></button>${on ? detail(role, p) : ""}</div>`;
   }
   function draw() {
     const k = L.fold(st.q), rows = L.sorted(role, all.filter(p => (!st.team || p.t === st.team) && (!k || L.fold(p.n).includes(k) || L.fold(PLAYER_JA[p.n] || "").includes(k))), st.sort);
